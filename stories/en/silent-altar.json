@@ -46,7 +46,7 @@
     },
     "c2": {
       "tag": "ACT II • HALL OF CANDLES",
-      "image": "",
+      "image": "../assets/images/altar-trono.webp",
       "text": "The door slams shut on its own. Hundreds of candles light at once, revealing stone statues with bells where their eyes should be. Captain Vasco shouts an order, a bell rings, and the nearest statue's blade cuts the air an inch from his face.",
       "choices": [
         {
@@ -78,7 +78,7 @@
     },
     "c3": {
       "tag": "ACT III • THE ALTAR",
-      "image": "",
+      "image": "../assets/images/altar-circulo.webp",
       "text": "At the center of the hall stands an altar that no sound can reach, not even the echo of your steps. On the stone rest an empty bowl and another line: PASSAGE IS PAID IN LIFE. A wounded hunter groans on the floor, and the bells begin to hum.",
       "choices": [
         {
@@ -104,7 +104,7 @@
     },
     "c4": {
       "tag": "ACT IV • THE VOICELESS GUARDIAN",
-      "image": "",
+      "image": "../assets/images/altar-trono.webp",
       "text": "The largest statue rises. It has no mouth, yet every step it takes makes the candles shiver. Vasco is already down, and Iara is cornered by the throne, gripping a cracked staff.",
       "choices": [
         {
@@ -176,7 +176,7 @@
       "rarity": "Comum",
       "title": "The Last Bell",
       "archetype": "Voice Out of Turn",
-      "image": "",
+      "image": "../assets/images/altar-trono.webp",
       "summary": "Your shout woke every statue at once. The hall of candles learned your name, and the rift sealed with you still inside."
     },
     "morte_ultimo_folego": {
@@ -184,7 +184,7 @@
       "rarity": "Comum",
       "title": "Last Breath",
       "archetype": "Body at the Limit",
-      "image": "",
+      "image": "../assets/images/altar-trono.webp",
       "summary": "Your HP hit zero. You fought harder than any E-rank hunter should, but the altar does not accept debts."
     },
     "fim_sobrevivente": {
@@ -192,7 +192,7 @@
       "rarity": "Comum",
       "title": "Altar Survivor",
       "archetype": "Stubborn Blade",
-      "image": "",
+      "image": "../assets/images/altar-circulo.webp",
       "summary": "You staggered out of the rift with a broken sword and a broken body. Nobody believes what happened in there, but you are alive to tell it."
     },
     "fim_sozinho": {
@@ -200,7 +200,7 @@
       "rarity": "Comum",
       "title": "Lone Exit",
       "archetype": "Flagless Calculator",
-      "image": "",
+      "image": "../assets/images/altar-circulo.webp",
       "summary": "The rift closed behind you. You were the only one to walk out, and the hunters' association wants to know why."
     },
     "fim_retirada": {
@@ -208,7 +208,7 @@
       "rarity": "Raro",
       "title": "Perfect Retreat",
       "archetype": "Commander of Silence",
-      "image": "",
+      "image": "../assets/images/altar-circulo.webp",
       "summary": "Without a single sound, you led the survivors through the tunnel to the surface. The E on your badge stopped meaning anything that night."
     },
     "fim_voz_silencio": {

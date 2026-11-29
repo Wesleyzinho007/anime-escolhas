@@ -46,7 +46,7 @@
     },
     "c2": {
       "tag": "ATO II • SALA DAS VELAS",
-      "image": "",
+      "image": "../assets/images/altar-trono.webp",
       "text": "A porta se fecha sozinha. Centenas de velas acendem ao mesmo tempo e revelam estátuas de pedra com sinos no lugar dos olhos. O Capitão Vasco grita uma ordem, um sino toca, e a lâmina da estátua mais próxima corta o ar a centímetros do rosto dele.",
       "choices": [
         {
@@ -78,7 +78,7 @@
     },
     "c3": {
       "tag": "ATO III • O ALTAR",
-      "image": "",
+      "image": "../assets/images/altar-circulo.webp",
       "text": "No centro da sala existe um altar onde nenhum som chega, nem o eco dos seus passos. Sobre a pedra há uma tigela vazia e outra frase: A PASSAGEM SE PAGA EM VIDA. Um caçador ferido geme no chão, e os sinos começam a vibrar.",
       "choices": [
         {
@@ -104,7 +104,7 @@
     },
     "c4": {
       "tag": "ATO IV • O GUARDIÃO SEM VOZ",
-      "image": "",
+      "image": "../assets/images/altar-trono.webp",
       "text": "A maior estátua se levanta. Ela não tem boca, mas cada passo seu faz as velas tremerem. Vasco já caiu, e Iara está encurralada perto do trono, segurando um cajado rachado.",
       "choices": [
         {
@@ -176,7 +176,7 @@
       "rarity": "Comum",
       "title": "O Último Sino",
       "archetype": "Voz Fora de Hora",
-      "image": "",
+      "image": "../assets/images/altar-trono.webp",
       "summary": "Seu grito acordou todas as estátuas ao mesmo tempo. A sala das velas aprendeu o seu nome, e a fenda se fechou com você do lado de dentro."
     },
     "morte_ultimo_folego": {
@@ -184,7 +184,7 @@
       "rarity": "Comum",
       "title": "Último Fôlego",
       "archetype": "Corpo no Limite",
-      "image": "",
+      "image": "../assets/images/altar-trono.webp",
       "summary": "Seu HP chegou a zero. Você lutou mais do que um caçador de grau E deveria, mas o altar não aceita dívidas."
     },
     "fim_sobrevivente": {
@@ -192,7 +192,7 @@
       "rarity": "Comum",
       "title": "Sobrevivente do Altar",
       "archetype": "Lâmina Teimosa",
-      "image": "",
+      "image": "../assets/images/altar-circulo.webp",
       "summary": "Você saiu da fenda cambaleando, com a espada quebrada e o corpo em pedaços. Ninguém acredita no que aconteceu lá dentro, mas você está vivo para contar."
     },
     "fim_sozinho": {
@@ -200,7 +200,7 @@
       "rarity": "Comum",
       "title": "Saída Solitária",
       "archetype": "Calculista Sem Bandeira",
-      "image": "",
+      "image": "../assets/images/altar-circulo.webp",
       "summary": "A fenda se fechou às suas costas. Você foi o único a sair, e a associação de caçadores quer saber por quê."
     },
     "fim_retirada": {
@@ -208,7 +208,7 @@
       "rarity": "Raro",
       "title": "Retirada Perfeita",
       "archetype": "Comandante do Silêncio",
-      "image": "",
+      "image": "../assets/images/altar-circulo.webp",
       "summary": "Sem um único som, você levou os sobreviventes pelo túnel até a superfície. O grau E no seu crachá deixou de fazer sentido naquela noite."
     },
     "fim_voz_silencio": {
