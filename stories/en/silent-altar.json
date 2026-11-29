@@ -3,7 +3,7 @@
   "lang": "en",
   "title": "Silent Altar",
   "subtitle": "A D-rank rift. A second door. No sound allowed.",
-  "cover": "",
+  "cover": "../assets/images/altar-cover.webp",
   "accentColor": "#6366f1",
   "attributes": {
     "estrategia": { "label": "Strategy", "initial": 0 },
@@ -21,7 +21,7 @@
   "scenes": {
     "c1": {
       "tag": "ACT I • D-RANK RIFT",
-      "image": "",
+      "image": "../assets/images/altar-cover.webp",
       "text": "The portal opened under the Greyport overpass at 11 p.m. Six hunters go in; you are the only E-rank, hired to carry the lanterns. The boss room was far too empty. Behind the broken throne, a second door breathes cold air, and someone carved a line into it: ONLY SILENCE CROSSES.",
       "choices": [
         {

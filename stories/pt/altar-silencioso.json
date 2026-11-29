@@ -3,7 +3,7 @@
   "lang": "pt",
   "title": "Altar Silencioso",
   "subtitle": "Uma fenda de grau D. Uma segunda porta. Nenhum som permitido.",
-  "cover": "",
+  "cover": "../assets/images/altar-cover.webp",
   "accentColor": "#6366f1",
   "attributes": {
     "estrategia": { "label": "Estratégia", "initial": 0 },
@@ -21,7 +21,7 @@
   "scenes": {
     "c1": {
       "tag": "ATO I • FENDA GRAU D",
-      "image": "",
+      "image": "../assets/images/altar-cover.webp",
       "text": "O portal se abriu sob o viaduto de Porto Cinza às 23h. Seis caçadores entram; você é o único de grau E, contratado para carregar as lanternas. A sala do chefe estava vazia demais. Atrás do trono quebrado, uma segunda porta solta um ar gelado, e alguém gravou nela uma frase: SÓ O SILÊNCIO ATRAVESSA.",
       "choices": [
         {

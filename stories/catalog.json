@@ -10,7 +10,8 @@
       "json": "stories/pt/altar-silencioso.json",
       "accentColor": "#6366f1",
       "estimatedTime": "~4 min",
-      "cta": "Jogar agora →"
+      "cta": "Jogar agora →",
+      "thumb": "assets/images/altar-cover.webp"
     },
     {
       "id": "silent-altar",
@@ -22,7 +23,8 @@
       "json": "stories/en/silent-altar.json",
       "accentColor": "#6366f1",
       "estimatedTime": "~4 min",
-      "cta": "Play now →"
+      "cta": "Play now →",
+      "thumb": "assets/images/altar-cover.webp"
     },
     {
       "id": "demo-sombras",
