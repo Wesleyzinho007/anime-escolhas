@@ -1,7 +1,7 @@
 // ui.js — ponto de entrada: catálogo (index) e jogo (/pt e /en).
 // Segurança: dados do JSON entram SOMENTE via textContent e document.createElement.
 import { CONFIG } from './config.js';
-import { createState, availableChoices, applyChoice, diagnose } from './engine.js';
+import { createState, availableChoices, applyChoice, diagnose, isCritical, costOf } from './engine.js';
 import { getUnlocked, unlockEnding, getDeaths, addDeath, resetDeaths, getLang, setLang } from './storage.js';
 import { drawCard, shareCard } from './card.js';
 import { runValidator } from './validator.js';
@@ -73,6 +73,26 @@ function miniBars(d) {
     fill.style.width = `${(Math.max(0, a.value) / max) * 100}%`;
     return el('div', 'bar', null, el('span', null, a.label), el('span', null, String(a.value)), el('span', 'track', null, fill));
   }));
+}
+
+// HUD v2: barras de HP e recurso (só quando a história declara "vitals").
+function meter(cls, label, value, max) {
+  const fill = el('span', 'fill');
+  fill.style.width = `${max ? (Math.max(0, value) / max) * 100 : 0}%`;
+  return el('div', `meter ${cls}`, null, el('span', 'm-label', label), el('span', 'm-value', `${value}/${max}`), el('span', 'track', null, fill));
+}
+
+function hud(story, state) {
+  if (!state.vitals) return null;
+  const v = state.vitals;
+  const crit = isCritical(story, state);
+  const box = el('div', `hud${crit ? ' critical' : ''}`, null,
+    meter('hp', story.vitals.hp.label, v.hp, v.maxHp),
+    story.vitals.resource ? meter('res', story.vitals.resource.label, v.res, v.maxRes) : null,
+    crit ? el('span', 'crit-tag', `⚠ ${T.critical}`) : null);
+  box.setAttribute('role', 'group');
+  box.setAttribute('aria-label', 'HUD');
+  return box;
 }
 
 // ---------- Catálogo (index) ----------
@@ -148,7 +168,15 @@ async function initGame(root) {
 
   // Pílulas rápidas: "+1 Estratégia", "◆ Memória gravada".
   function toasts(delta) {
-    const items = delta.attrs.map(([key, v]) => el('span', `toast ${v > 0 ? 'pos' : 'neg'}`, `${v > 0 ? '+' : ''}${v} ${story.attributes[key].label}`));
+    const pill = (v, label, extra = '') => el('span', `toast ${v > 0 ? 'pos' : 'neg'}`, `${v > 0 ? '+' : ''}${v} ${label}${extra}`);
+    const items = delta.attrs.map(([key, v]) => pill(v, story.attributes[key].label));
+    const vc = delta.vitals;
+    if (vc) {
+      const sv = story.vitals;
+      if (vc.maxHp) items.push(pill(vc.maxHp, `${sv.hp.label} ${T.maxHp}`));
+      if (vc.hp) items.push(pill(vc.hp, sv.hp.label, vc.blocked ? ` · ${vc.blocked} ${T.blocked}` : ''));
+      if (vc.res && sv.resource) items.push(pill(vc.res, sv.resource.label));
+    }
     if (delta.flags.length) items.push(el('span', 'toast mem', T.memory));
     if (!items.length) return null;
     items.forEach((item, i) => { item.style.animationDelay = `${i * 90}ms`; });
@@ -163,8 +191,9 @@ async function initGame(root) {
     const options = availableChoices(story, state);
     const hiddenRoute = options.some((o) => o.gated);
     setProgress((state.path.length + 1) / (Object.keys(story.scenes).length + 1));
-    const choices = options.map(({ choice, gated }) => {
-      const btn = button(`choice${gated ? ' gated' : ''}`, null, () => {
+    const resLabel = story.vitals?.resource?.label;
+    const choices = options.map(({ choice, gated, affordable }) => {
+      const btn = button(`choice${gated ? ' gated' : ''}${affordable ? '' : ' no-res'}`, null, () => {
         feedback(choice.requires ? 'unlock' : 'click');
         const result = applyChoice(story, state, choice);
         state = result.state;
@@ -172,10 +201,12 @@ async function initGame(root) {
       });
       btn.append(el('span', null, choice.text));
       if (gated) btn.append(el('span', 'badge', T.unlockedRoute)); // selo discreto de rota desbloqueada
+      if (costOf(choice) && resLabel) btn.append(el('span', 'cost', `◇ ${costOf(choice)} ${resLabel}${affordable ? '' : ` · ${T.noResource}`}`));
+      btn.disabled = !affordable;
       return btn;
     });
     const states = `${actClass(story, state.scene, scene.tag)}${hiddenRoute ? ' bd-hidden' : ''}`;
-    show(el('article', 'scene enter', null, delta && toasts(delta), visual(scene.image, states),
+    show(el('article', 'scene enter', null, delta && toasts(delta), visual(scene.image, states), hud(story, state),
       el('p', 'scene-tag', scene.tag), el('p', 'scene-text', scene.text), el('div', 'choices', null, ...choices)));
   }
 
@@ -209,7 +240,10 @@ async function initGame(root) {
     // Acima da dobra: patente, arquétipo, barras, insight e botões.
     const art = el('article', `ending enter ${isDeath ? 'is-death' : 'is-final'}`, null,
       visual(d.ending.image, `slim ${isDeath ? 'bd-death' : `bd-ending rar-${rarityKey}`}`),
-      el('p', 'scene-tag', isDeath ? T.deathTag : T.finalTag), head, miniBars(d), el('p', 'key-line', keyLine),
+      el('p', 'scene-tag', isDeath ? T.deathTag : T.finalTag), head,
+      d.score != null ? el('p', 'score-line', null, el('span', null, T.score), el('strong', null, d.score.toLocaleString(pageLang() === 'pt' ? 'pt-BR' : 'en-US')),
+        el('span', null, `${story.vitals.hp.label} ${d.vitals.hp}/${d.vitals.maxHp}`)) : null,
+      miniBars(d), el('p', 'key-line', keyLine),
       el('div', 'actions', null, button('btn primary', T.retry, start), shareBtn), status);
     // Abaixo da dobra: resumo, perfil e todas as memórias.
     if (!isDeath) {

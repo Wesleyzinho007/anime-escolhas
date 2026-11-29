@@ -68,6 +68,13 @@ export async function drawCard(story, diag, T) {
   ctx.fillStyle = rarityColor;
   ctx.fillText(rarityText, 135, 250);
 
+  // v2: score e HP final (só histórias com vitals).
+  if (diag.score != null && diag.vitals) {
+    ctx.fillStyle = '#d5d8e2';
+    ctx.font = `700 46px ${F}`;
+    ctx.fillText(`${(T.score || 'Score').toUpperCase()} ${diag.score}  ·  ${story.vitals.hp.label} ${diag.vitals.hp}/${diag.vitals.maxHp}`, 90, 345, W - 180 - 260);
+  }
+
   // Selo de patente (RANK S/A/B/C/F) no canto superior direito, fora da área do título.
   const rank = diag.rank || 'C';
   const rankColor = CONFIG.rankColors[rank] || accent;

@@ -37,6 +37,11 @@ export const CONFIG = Object.freeze({
       memory: '◆ Memória gravada',
       rank: 'Rank',
       endingsShort: 'finais',
+      critical: 'Estado crítico',
+      score: 'Score',
+      blocked: 'bloqueado',
+      maxHp: 'máx',
+      noResource: 'insuficiente',
       rarity: { Comum: 'Comum', Raro: 'Raro', Secreto: 'Secreto' }
     },
     en: {
@@ -59,6 +64,11 @@ export const CONFIG = Object.freeze({
       memory: '◆ Memory saved',
       rank: 'Rank',
       endingsShort: 'endings',
+      critical: 'Critical state',
+      score: 'Score',
+      blocked: 'blocked',
+      maxHp: 'max',
+      noResource: 'not enough',
       rarity: { Comum: 'Common', Raro: 'Rare', Secreto: 'Secret' }
     }
   }

@@ -11,6 +11,17 @@ export function validateStory(story) {
 
   if (!scenes[story.startScene]) errors.push(`startScene inexistente: "${story.startScene}"`);
 
+  // v2 (opcional): bloco vitals coerente.
+  const vitals = story.vitals;
+  const vitalKeys = ['damage', 'heal', 'cost', 'gain', 'sacrificeMax'];
+  let usesDamage = false;
+  if (vitals) {
+    if (!(vitals.hp?.max > 0) || !(vitals.hp.initial > 0) || vitals.hp.initial > vitals.hp.max) errors.push('vitals.hp: initial/max inválidos');
+    if (vitals.resource && (vitals.resource.initial < 0 || vitals.resource.initial > vitals.resource.max)) errors.push('vitals.resource: initial/max inválidos');
+    if (vitals.mitigation && !attrKeys.includes(vitals.mitigation.attr)) errors.push(`vitals.mitigation: atributo desconhecido "${vitals.mitigation.attr}"`);
+    if (endings[vitals.deathEnding]?.type !== 'death') errors.push(`vitals.deathEnding deve apontar para um final "death": "${vitals.deathEnding}"`);
+  }
+
   for (const [id, scene] of Object.entries(scenes)) {
     const choices = scene.choices || [];
     if (!choices.length) errors.push(`Cena "${id}" sem escolhas (beco sem saída)`);
@@ -19,6 +30,13 @@ export function validateStory(story) {
       if (!scenes[choice.next] && !endings[choice.next]) errors.push(`${where}: "next" inexistente "${choice.next}"`);
       const keys = [...Object.keys(choice.effects || {}), ...Object.keys(choice.requires?.minAttr || {})];
       for (const key of keys) if (!attrKeys.includes(key)) errors.push(`${where}: atributo desconhecido "${key}"`);
+      if (choice.vitals || choice.requires?.critical) {
+        if (!vitals) errors.push(`${where}: usa vitals/critical, mas a história não declara "vitals"`);
+        for (const key of Object.keys(choice.vitals || {})) if (!vitalKeys.includes(key)) errors.push(`${where}: chave de vitals desconhecida "${key}"`);
+        if (vitals && Number(choice.vitals?.cost) > Number(vitals.resource?.max ?? 0)) errors.push(`${where}: custo maior que o recurso máximo`);
+        if (choice.requires?.critical && vitals?.hp?.critical == null) errors.push(`${where}: exige "critical" sem vitals.hp.critical`);
+        if (Number(choice.vitals?.damage) > 0) usesDamage = true;
+      }
       (choice.setFlags || []).forEach((flag) => setFlags.add(flag));
       (choice.requires?.flags || []).forEach((flag) => requiredFlags.push([where, flag]));
     });
@@ -44,6 +62,8 @@ export function validateStory(story) {
       else if (scenes[choice.next]) queue.push(choice.next);
     }
   }
+  // Dano pode zerar o HP a qualquer momento: o final de morte por HP conta como alcançável.
+  if (usesDamage && endings[vitals.deathEnding]) reachedEndings.add(vitals.deathEnding);
   for (const id of Object.keys(scenes)) if (!seen.has(id)) errors.push(`Cena órfã (inalcançável): "${id}"`);
   for (const id of Object.keys(endings)) if (!reachedEndings.has(id)) errors.push(`Final inalcançável: "${id}"`);
 

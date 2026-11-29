@@ -1,0 +1,240 @@
+{
+  "id": "altar-silencioso",
+  "lang": "pt",
+  "title": "Altar Silencioso",
+  "subtitle": "Uma fenda de grau D. Uma segunda porta. Nenhum som permitido.",
+  "cover": "",
+  "accentColor": "#6366f1",
+  "attributes": {
+    "estrategia": { "label": "Estratégia", "initial": 0 },
+    "frieza": { "label": "Frieza", "initial": 0 },
+    "lealdade": { "label": "Lealdade", "initial": 0 },
+    "impulso": { "label": "Impulso", "initial": 0 }
+  },
+  "vitals": {
+    "hp": { "label": "HP", "initial": 100, "max": 100, "critical": 30 },
+    "resource": { "label": "Mana", "initial": 40, "max": 100 },
+    "mitigation": { "attr": "estrategia", "factor": 6 },
+    "deathEnding": "morte_ultimo_folego"
+  },
+  "startScene": "c1",
+  "scenes": {
+    "c1": {
+      "tag": "ATO I • FENDA GRAU D",
+      "image": "",
+      "text": "O portal se abriu sob o viaduto de Porto Cinza às 23h. Seis caçadores entram; você é o único de grau E, contratado para carregar as lanternas. A sala do chefe estava vazia demais. Atrás do trono quebrado, uma segunda porta solta um ar gelado, e alguém gravou nela uma frase: SÓ O SILÊNCIO ATRAVESSA.",
+      "choices": [
+        {
+          "text": "Ler as inscrições ao redor da porta com a lanterna",
+          "effects": { "estrategia": 1, "frieza": 1 },
+          "setFlags": ["leu_inscricao"],
+          "next": "c2"
+        },
+        {
+          "text": "Passar na frente de todos para abrir o primeiro baú",
+          "effects": { "impulso": 2 },
+          "vitals": { "damage": 30 },
+          "next": "c2"
+        },
+        {
+          "text": "Ficar ao lado de Iara, a curandeira, e cobrir a retaguarda",
+          "effects": { "lealdade": 2 },
+          "setFlags": ["protegeu_iara"],
+          "next": "c2"
+        }
+      ]
+    },
+    "c2": {
+      "tag": "ATO II • SALA DAS VELAS",
+      "image": "",
+      "text": "A porta se fecha sozinha. Centenas de velas acendem ao mesmo tempo e revelam estátuas de pedra com sinos no lugar dos olhos. O Capitão Vasco grita uma ordem, um sino toca, e a lâmina da estátua mais próxima corta o ar a centímetros do rosto dele.",
+      "choices": [
+        {
+          "text": "Pedir silêncio com gestos, como a inscrição ensinou",
+          "requires": { "flags": ["leu_inscricao"] },
+          "effects": { "estrategia": 2 },
+          "setFlags": ["codigo_silencio"],
+          "next": "c3"
+        },
+        {
+          "text": "Erguer um escudo de mana sobre o grupo",
+          "effects": { "lealdade": 1 },
+          "vitals": { "cost": 25 },
+          "setFlags": ["escudo_grupo"],
+          "next": "c3"
+        },
+        {
+          "text": "Correr para a sombra das colunas",
+          "effects": { "frieza": 1 },
+          "vitals": { "damage": 20 },
+          "next": "c3"
+        },
+        {
+          "text": "Gritar para todos fugirem pela porta",
+          "effects": { "impulso": 2 },
+          "next": "morte_sino"
+        }
+      ]
+    },
+    "c3": {
+      "tag": "ATO III • O ALTAR",
+      "image": "",
+      "text": "No centro da sala existe um altar onde nenhum som chega, nem o eco dos seus passos. Sobre a pedra há uma tigela vazia e outra frase: A PASSAGEM SE PAGA EM VIDA. Um caçador ferido geme no chão, e os sinos começam a vibrar.",
+      "choices": [
+        {
+          "text": "Cortar a própria mão e oferecer seu sangue ao altar",
+          "effects": { "frieza": 1 },
+          "vitals": { "sacrificeMax": 20, "gain": 40 },
+          "setFlags": ["pacto_sangue"],
+          "next": "c4"
+        },
+        {
+          "text": "Arrastar o caçador ferido até o altar para pagar no seu lugar",
+          "effects": { "frieza": 3 },
+          "setFlags": ["oferenda_alheia"],
+          "next": "c4"
+        },
+        {
+          "text": "Quebrar a tigela com um golpe de espada",
+          "effects": { "impulso": 2 },
+          "vitals": { "damage": 45 },
+          "next": "c4"
+        }
+      ]
+    },
+    "c4": {
+      "tag": "ATO IV • O GUARDIÃO SEM VOZ",
+      "image": "",
+      "text": "A maior estátua se levanta. Ela não tem boca, mas cada passo seu faz as velas tremerem. Vasco já caiu, e Iara está encurralada perto do trono, segurando um cajado rachado.",
+      "choices": [
+        {
+          "text": "Liberar a mana do pacto num selo de contenção",
+          "requires": { "flags": ["pacto_sangue"] },
+          "effects": { "estrategia": 2 },
+          "vitals": { "cost": 60 },
+          "setFlags": ["selo_contencao"],
+          "next": "c5"
+        },
+        {
+          "text": "Lançar toda a mana numa corrente de luz",
+          "effects": { "estrategia": 1 },
+          "vitals": { "cost": 30 },
+          "next": "c5"
+        },
+        {
+          "text": "Ficar na frente de Iara e aguentar o golpe",
+          "effects": { "lealdade": 2 },
+          "vitals": { "damage": 35 },
+          "setFlags": ["salvou_iara"],
+          "next": "c5"
+        },
+        {
+          "text": "Atacar a cabeça do Guardião de frente",
+          "effects": { "impulso": 2 },
+          "vitals": { "damage": 55 },
+          "next": "c5"
+        }
+      ]
+    },
+    "c5": {
+      "tag": "ATO V • A VOZ SEM SOM",
+      "image": "",
+      "text": "O Guardião ergue a lâmina para o golpe final, e o tempo parece parar. Uma voz sem som se forma dentro da sua cabeça, letra por letra, como se alguém escrevesse direto na sua memória: QUEM ESTÁ À BEIRA DO FIM PODE FICAR COM O QUE RESTA DELE.",
+      "choices": [
+        {
+          "text": "Aceitar a oferta do altar enquanto seu coração ainda bate",
+          "requires": { "critical": true },
+          "effects": { "frieza": 1, "estrategia": 1 },
+          "vitals": { "heal": 60, "gain": 60 },
+          "setFlags": ["voz_do_altar"],
+          "next": "fim_voz_silencio"
+        },
+        {
+          "text": "Guiar os sobreviventes em silêncio pelo túnel atrás do trono",
+          "requires": { "flags": ["codigo_silencio"] },
+          "effects": { "lealdade": 1, "estrategia": 1 },
+          "vitals": { "cost": 20 },
+          "next": "fim_retirada"
+        },
+        {
+          "text": "Enfrentar o Guardião com o que sobrou",
+          "effects": { "impulso": 1 },
+          "vitals": { "damage": 40 },
+          "next": "fim_sobrevivente"
+        },
+        {
+          "text": "Ignorar a voz e fugir sozinho pela fenda",
+          "effects": { "frieza": 2 },
+          "next": "fim_sozinho"
+        }
+      ]
+    }
+  },
+  "endings": {
+    "morte_sino": {
+      "type": "death",
+      "rarity": "Comum",
+      "title": "O Último Sino",
+      "archetype": "Voz Fora de Hora",
+      "image": "",
+      "summary": "Seu grito acordou todas as estátuas ao mesmo tempo. A sala das velas aprendeu o seu nome, e a fenda se fechou com você do lado de dentro."
+    },
+    "morte_ultimo_folego": {
+      "type": "death",
+      "rarity": "Comum",
+      "title": "Último Fôlego",
+      "archetype": "Corpo no Limite",
+      "image": "",
+      "summary": "Seu HP chegou a zero. Você lutou mais do que um caçador de grau E deveria, mas o altar não aceita dívidas."
+    },
+    "fim_sobrevivente": {
+      "type": "ending",
+      "rarity": "Comum",
+      "title": "Sobrevivente do Altar",
+      "archetype": "Lâmina Teimosa",
+      "image": "",
+      "summary": "Você saiu da fenda cambaleando, com a espada quebrada e o corpo em pedaços. Ninguém acredita no que aconteceu lá dentro, mas você está vivo para contar."
+    },
+    "fim_sozinho": {
+      "type": "ending",
+      "rarity": "Comum",
+      "title": "Saída Solitária",
+      "archetype": "Calculista Sem Bandeira",
+      "image": "",
+      "summary": "A fenda se fechou às suas costas. Você foi o único a sair, e a associação de caçadores quer saber por quê."
+    },
+    "fim_retirada": {
+      "type": "ending",
+      "rarity": "Raro",
+      "title": "Retirada Perfeita",
+      "archetype": "Comandante do Silêncio",
+      "image": "",
+      "summary": "Sem um único som, você levou os sobreviventes pelo túnel até a superfície. O grau E no seu crachá deixou de fazer sentido naquela noite."
+    },
+    "fim_voz_silencio": {
+      "type": "ending",
+      "rarity": "Secreto",
+      "title": "A Voz do Silêncio",
+      "archetype": "Herdeiro do Altar",
+      "image": "",
+      "summary": "No limite da morte, você aceitou o que o altar oferecia. Seu corpo se refez, sua mana transbordou, e agora existe uma voz sem som que só você consegue ouvir."
+    }
+  },
+  "flagInsights": [
+    { "flag": "leu_inscricao", "text": "Você leu a porta antes de atravessá-la: a regra do silêncio estava escrita para quem tivesse paciência." },
+    { "flag": "protegeu_iara", "text": "Você escolheu proteger a curandeira antes de pensar no saque." },
+    { "flag": "codigo_silencio", "text": "Seus gestos mantiveram o grupo calado, e o silêncio virou a melhor arma da sala." },
+    { "flag": "escudo_grupo", "text": "Você gastou a própria mana para cobrir o grupo inteiro." },
+    { "flag": "pacto_sangue", "text": "Você pagou o altar com a própria vida máxima e recebeu mana em troca." },
+    { "flag": "oferenda_alheia", "text": "Você deixou outro caçador pagar o preço do altar. Funcionou, e isso vai pesar." },
+    { "flag": "selo_contencao", "text": "A mana do pacto virou um selo que segurou o Guardião no lugar." },
+    { "flag": "salvou_iara", "text": "Você recebeu o golpe que era de Iara." },
+    { "flag": "voz_do_altar", "text": "Você aceitou a voz sem som, e o altar escolheu você como herdeiro." }
+  ],
+  "attributeProfiles": {
+    "estrategia": "Mente Analítica: você lê as regras do lugar antes de lutar contra ele.",
+    "frieza": "Pragmatismo Absoluto: você paga qualquer preço que a sobrevivência cobrar.",
+    "lealdade": "Escudo do Grupo: você entra na fenda por eles, não pelo saque.",
+    "impulso": "Instinto Direto: você resolve tudo com a espada, mesmo quando o silêncio era a resposta."
+  }
+}

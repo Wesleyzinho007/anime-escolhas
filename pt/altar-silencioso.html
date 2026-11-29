@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Altar Silencioso — Simulação de caçadores com HP e mana | Anime Escolhas</title>
+  <meta name="description" content="Uma fenda de grau D, um altar que pune qualquer som: gerencie HP e mana, sobreviva e descubra seis finais. Jogue grátis no navegador, sem cadastro.">
+  <link rel="canonical" href="https://anime-escolhas.pages.dev/pt/altar-silencioso.html">
+  <link rel="alternate" hreflang="pt-BR" href="https://anime-escolhas.pages.dev/pt/altar-silencioso.html">
+  <link rel="alternate" hreflang="en" href="https://anime-escolhas.pages.dev/en/silent-altar.html">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Anime Escolhas">
+  <meta property="og:title" content="Altar Silencioso — Uma fenda de grau D. Nenhum som permitido.">
+  <meta property="og:description" content="Simulação de caçadores com HP, mana e score: decida, sobreviva e descubra seu arquétipo. Sem cadastro.">
+  <meta property="og:url" content="https://anime-escolhas.pages.dev/pt/altar-silencioso.html">
+  <meta property="og:locale" content="pt_BR">
+  <meta name="twitter:card" content="summary">
+  <meta name="theme-color" content="#0b0d12">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Rajdhani:wght@500;600;700&display=swap">
+  <link rel="stylesheet" href="../css/main.css">
+  <script type="module" src="../js/ui.js"></script>
+</head>
+<body class="has-ad-footer">
+  <header class="topbar">
+    <a class="brand" href="../index.html">Anime Escolhas</a>
+    <nav>
+      <a href="../index.html">← Catálogo</a>
+      <a class="lang-switch" href="../en/silent-altar.html" hreflang="en">EN</a>
+      <button id="sound-btn" class="nav-btn" type="button" hidden>Som: On</button>
+    </nav>
+  </header>
+
+  <main id="game" class="wrap" data-story="../stories/pt/altar-silencioso.json">
+    <section id="intro" class="intro">
+      <div id="cover" class="visual cover"></div>
+      <p class="scene-tag">Simulação • Caçadores</p>
+      <h1>Altar Silencioso</h1>
+      <p class="lead">Uma fenda de grau D. Uma segunda porta. Nenhum som permitido.</p>
+      <button id="start-btn" class="btn primary" type="button" disabled>Iniciar Simulação</button>
+      <div id="collection" class="collection"></div>
+
+      <h2>Sinopse</h2>
+      <p>Em Porto Cinza, fendas se abrem entre os prédios e caçadores despertos entram nelas por contrato. Você é o membro mais fraco de uma equipe de seis: grau E, contratado só para carregar as lanternas. A masmorra parecia limpa até alguém encontrar uma segunda porta atrás do trono, com uma única regra gravada na pedra.</p>
+      <p>Em cinco atos, você decide entre ler ou arriscar, proteger ou sacrificar, gastar mana ou sangrar. Agora cada escolha também mexe no seu corpo: o HP cai, a mana acaba, e o altar cobra preços que nenhum manual de caçador explica.</p>
+
+      <h2>Como jogar</h2>
+      <ul>
+        <li>O painel mostra seu <strong>HP</strong> e sua <strong>Mana</strong>. Escolhas com <strong>◇ custo</strong> só podem ser feitas se houver mana suficiente.</li>
+        <li><strong>Estratégia</strong> funciona como armadura: cada ponto bloqueia parte do dano, até 60% de cada golpe.</li>
+        <li>Se o HP chegar a zero, a simulação termina. Com HP muito baixo você entra em <strong>Estado crítico</strong>, e certas rotas só aparecem nesse limite.</li>
+        <li>Alguns pactos trocam <strong>HP máximo</strong> por poder. Essa perda não volta.</li>
+        <li>No fim, você recebe um <strong>Score</strong>, uma patente (Rank S a F) e um card 9:16 para compartilhar.</li>
+      </ul>
+    </section>
+
+    <section id="screen" class="screen" hidden aria-live="polite"></section>
+  </main>
+
+  <footer class="site-footer">
+    <a href="../legal/sobre.html">Sobre</a>
+    <a href="../legal/privacidade.html">Privacidade</a>
+    <a href="../legal/contato.html">Contato</a>
+    <p>© 2026 Anime Escolhas</p>
+  </footer>
+
+  <div class="ad-slot ad-footer" data-slot="footer" aria-hidden="true" hidden></div>
+</body>
+</html>

@@ -1,37 +1,86 @@
-// engine.js — lógica pura do motor (atributos + flags de memória).
+// engine.js — lógica pura do motor (atributos + flags de memória + vitals opcionais).
 // NÃO toca no DOM: recebe dados da história e do estado, devolve novos dados.
+// Determinístico: mesma história + mesmas escolhas = mesmo resultado (sem Math.random).
+
+const num = (v) => Number(v) || 0;
+const clamp = (v, min, max) => Math.min(max, Math.max(min, v));
 
 // Estado inicial: atributos com valor "initial", nenhuma flag, cena de partida.
+// "vitals" só existe se a história declarar o bloco (retrocompatível: demos antigas ficam com null).
 export function createState(story) {
   const attrs = {};
   for (const [key, attr] of Object.entries(story.attributes || {})) {
-    attrs[key] = Number(attr.initial) || 0;
+    attrs[key] = num(attr.initial);
   }
-  return { scene: story.startScene, attrs, flags: [], path: [], usedRequires: false };
+  const v = story.vitals;
+  const vitals = v ? {
+    hp: num(v.hp?.initial), maxHp: num(v.hp?.max),
+    res: num(v.resource?.initial), maxRes: num(v.resource?.max),
+    wasCritical: false
+  } : null;
+  return { scene: story.startScene, attrs, flags: [], path: [], usedRequires: false, vitals };
+}
+
+// Limiar crítico: HP vivo e igual ou abaixo de vitals.hp.critical.
+export function isCritical(story, state) {
+  const limit = story.vitals?.hp?.critical;
+  return Boolean(state.vitals && limit != null && state.vitals.hp > 0 && state.vitals.hp <= num(limit));
 }
 
 // Uma escolha com "requires" só vale se todos os mínimos de atributo e todas as flags forem atendidos.
-export function meetsRequires(state, requires) {
+// v2: "critical: true" exige estar no limiar crítico (rota de desespero).
+export function meetsRequires(state, requires, story = null) {
   if (!requires) return true;
   for (const [key, min] of Object.entries(requires.minAttr || {})) {
     if ((state.attrs[key] ?? 0) < Number(min)) return false;
   }
+  if (requires.critical && !(story && isCritical(story, state))) return false;
   return (requires.flags || []).every((flag) => state.flags.includes(flag));
 }
 
-// Escolhas visíveis na cena atual. "gated" marca as rotas liberadas por requires (selo na UI).
+// Custo de recurso da escolha (0 quando ela não declara "vitals.cost").
+export const costOf = (choice) => num(choice.vitals?.cost);
+
+// Escolhas visíveis na cena atual. "gated" marca as rotas liberadas por requires (selo na UI);
+// "affordable" é false quando falta recurso (a escolha aparece, porém travada).
 export function availableChoices(story, state) {
   const scene = story.scenes[state.scene];
   if (!scene) return [];
   return (scene.choices || [])
-    .filter((choice) => meetsRequires(state, choice.requires))
-    .map((choice) => ({ choice, gated: Boolean(choice.requires) }));
+    .filter((choice) => meetsRequires(state, choice.requires, story))
+    .map((choice) => ({
+      choice,
+      gated: Boolean(choice.requires),
+      affordable: !state.vitals || costOf(choice) <= state.vitals.res
+    }));
 }
 
-// Aplica efeitos e flags, e resolve a transição: outra cena ou um final.
-// "delta" descreve o que mudou (para micro-feedback na UI): atributos alterados e flags novas.
+// Mitigação: cada ponto do atributo configurado bloqueia "factor" de dano, até 60% do golpe.
+export function mitigate(story, attrs, damage) {
+  const m = story.vitals?.mitigation;
+  if (!m || damage <= 0) return { taken: Math.max(0, damage), blocked: 0 };
+  const blocked = Math.min(Math.floor(damage * 0.6), Math.max(0, num(attrs[m.attr])) * num(m.factor));
+  return { taken: damage - blocked, blocked };
+}
+
+// Ordem fixa: paga o custo → ganho de recurso → sacrifício de HP máximo → cura → dano mitigado.
+function applyVitals(story, vitals, attrs, spec = {}) {
+  if (!vitals) return { vitals: null, change: null };
+  const v = { ...vitals };
+  v.res = clamp(v.res - num(spec.cost) + num(spec.gain), 0, v.maxRes);
+  v.maxHp -= clamp(num(spec.sacrificeMax), 0, v.maxHp - 1); // nunca zera o HP máximo
+  v.hp = clamp(v.hp + num(spec.heal), 0, v.maxHp);
+  const hit = mitigate(story, attrs, num(spec.damage));
+  v.hp = clamp(v.hp - hit.taken, 0, v.maxHp);
+  const change = { hp: v.hp - vitals.hp, res: v.res - vitals.res, maxHp: v.maxHp - vitals.maxHp, blocked: hit.blocked };
+  return { vitals: v, change };
+}
+
+// Aplica efeitos, flags e vitals, e resolve a transição: outra cena ou um final.
+// "delta" descreve o que mudou (para micro-feedback na UI).
 export function applyChoice(story, state, choice) {
-  if (!meetsRequires(state, choice.requires)) throw new Error('Escolha bloqueada pelos requisitos');
+  if (!meetsRequires(state, choice.requires, story)) throw new Error('Escolha bloqueada pelos requisitos');
+  if (state.vitals && costOf(choice) > state.vitals.res) throw new Error('Recurso insuficiente');
   const attrs = { ...state.attrs };
   const changed = [];
   for (const [key, value] of Object.entries(choice.effects || {})) {
@@ -39,15 +88,22 @@ export function applyChoice(story, state, choice) {
     if (key in attrs && delta !== 0) { attrs[key] += delta; changed.push([key, delta]); }
   }
   const newFlags = (choice.setFlags || []).filter((flag) => !state.flags.includes(flag));
-  const next = choice.next;
+  // A mitigação usa os atributos JÁ atualizados por esta escolha.
+  const vit = applyVitals(story, state.vitals, attrs, choice.vitals);
+  let next = choice.next;
   const base = {
     ...state,
     attrs,
     flags: [...state.flags, ...new Set(newFlags)],
     path: [...state.path, state.scene],
-    usedRequires: state.usedRequires || Boolean(choice.requires)
+    usedRequires: state.usedRequires || Boolean(choice.requires),
+    vitals: vit.vitals
   };
-  const delta = { attrs: changed, flags: newFlags };
+  if (base.vitals) {
+    base.vitals.wasCritical = state.vitals.wasCritical || isCritical(story, base);
+    if (base.vitals.hp <= 0) next = story.vitals.deathEnding; // HP zerado força o final de morte
+  }
+  const delta = { attrs: changed, flags: newFlags, vitals: vit.change };
   if (story.endings && story.endings[next]) return { state: { ...base, scene: null }, ending: next, delta };
   if (story.scenes[next]) return { state: { ...base, scene: next }, ending: null, delta };
   throw new Error(`"next" inexistente: ${next}`);
@@ -61,6 +117,17 @@ export function computeRank(ending, { usedRequires = false, priorDeaths = 0, dom
   if (ending.rarity === 'Raro' || usedRequires) return 'A';
   if (ending.rarity === 'Comum' && dominantValue >= 2) return 'B';
   return 'C';
+}
+
+// Score determinístico (só histórias com vitals). Morte vale apenas o caminho percorrido.
+export function computeScore(state, ending) {
+  if (!state.vitals || !ending) return null;
+  const flags = state.flags.length;
+  if (ending.type === 'death') return state.path.length * 100 + flags * 50;
+  const attrs = Object.values(state.attrs).reduce((sum, v) => sum + Math.max(0, v), 0);
+  const rarity = { Comum: 0, Raro: 1500, Secreto: 3000 }[ending.rarity] || 0;
+  return attrs * 100 + state.vitals.hp * 10 + state.vitals.res * 5 + flags * 150
+    + (state.usedRequires ? 300 : 0) + (state.vitals.wasCritical ? 1000 : 0) + rarity;
 }
 
 // Atributo com maior valor; em empate vence o primeiro na ordem declarada no JSON.
@@ -90,5 +157,6 @@ export function diagnose(story, state, endingId, priorDeaths = 0) {
     priorDeaths,
     dominantValue: state.attrs[dominant] ?? 0
   });
-  return { endingId, ending, dominant, profile, insights, attrs, rank };
+  const score = computeScore(state, ending);
+  return { endingId, ending, dominant, profile, insights, attrs, rank, score, vitals: state.vitals };
 }

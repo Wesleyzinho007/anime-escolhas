@@ -1,6 +1,30 @@
 {
   "stories": [
     {
+      "id": "altar-silencioso",
+      "lang": "pt",
+      "title": "Altar Silencioso",
+      "subtitle": "Uma fenda de grau D. Uma segunda porta. Nenhum som permitido.",
+      "synopsis": "Caçadores, fendas e um altar que pune qualquer som. Cinco atos com HP, mana e pactos que cobram em vida — seis finais para descobrir.",
+      "page": "pt/altar-silencioso.html",
+      "json": "stories/pt/altar-silencioso.json",
+      "accentColor": "#6366f1",
+      "estimatedTime": "~4 min",
+      "cta": "Jogar agora →"
+    },
+    {
+      "id": "silent-altar",
+      "lang": "en",
+      "title": "Silent Altar",
+      "subtitle": "A D-rank rift. A second door. No sound allowed.",
+      "synopsis": "Hunters, rifts and an altar that punishes every sound. Five acts with HP, mana and pacts paid in life — six endings to discover.",
+      "page": "en/silent-altar.html",
+      "json": "stories/en/silent-altar.json",
+      "accentColor": "#6366f1",
+      "estimatedTime": "~4 min",
+      "cta": "Play now →"
+    },
+    {
       "id": "demo-sombras",
       "lang": "pt",
       "title": "Protocolo Sombra",

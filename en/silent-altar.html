@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Silent Altar — Hunter simulation with HP and mana | Anime Escolhas</title>
+  <meta name="description" content="A D-rank rift and an altar that punishes every sound: manage HP and mana, survive and discover six endings. Play free in your browser, no sign-up.">
+  <link rel="canonical" href="https://anime-escolhas.pages.dev/en/silent-altar.html">
+  <link rel="alternate" hreflang="en" href="https://anime-escolhas.pages.dev/en/silent-altar.html">
+  <link rel="alternate" hreflang="pt-BR" href="https://anime-escolhas.pages.dev/pt/altar-silencioso.html">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Anime Escolhas">
+  <meta property="og:title" content="Silent Altar — A D-rank rift. No sound allowed.">
+  <meta property="og:description" content="Hunter simulation with HP, mana and score: decide, survive and reveal your archetype. No sign-up.">
+  <meta property="og:url" content="https://anime-escolhas.pages.dev/en/silent-altar.html">
+  <meta property="og:locale" content="en_US">
+  <meta name="twitter:card" content="summary">
+  <meta name="theme-color" content="#0b0d12">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Rajdhani:wght@500;600;700&display=swap">
+  <link rel="stylesheet" href="../css/main.css">
+  <script type="module" src="../js/ui.js"></script>
+</head>
+<body class="has-ad-footer">
+  <header class="topbar">
+    <a class="brand" href="../index.html">Anime Escolhas</a>
+    <nav>
+      <a href="../index.html">← Catalog</a>
+      <a class="lang-switch" href="../pt/altar-silencioso.html" hreflang="pt-BR">PT</a>
+      <button id="sound-btn" class="nav-btn" type="button" hidden>Sound: On</button>
+    </nav>
+  </header>
+
+  <main id="game" class="wrap" data-story="../stories/en/silent-altar.json">
+    <section id="intro" class="intro">
+      <div id="cover" class="visual cover"></div>
+      <p class="scene-tag">Simulation • Hunters</p>
+      <h1>Silent Altar</h1>
+      <p class="lead">A D-rank rift. A second door. No sound allowed.</p>
+      <button id="start-btn" class="btn primary" type="button" disabled>Start Simulation</button>
+      <div id="collection" class="collection"></div>
+
+      <h2>Synopsis</h2>
+      <p>In Greyport, rifts tear open between buildings and awakened hunters go in under contract. You are the weakest member of a six-person team: E-rank, hired only to carry the lanterns. The dungeon looked cleared until someone found a second door behind the throne, with a single rule carved into the stone.</p>
+      <p>Across five acts you choose between reading or risking, protecting or sacrificing, spending mana or bleeding. Now every choice also hits your body: HP drops, mana runs dry, and the altar charges prices no hunter's manual explains.</p>
+
+      <h2>How to play</h2>
+      <ul>
+        <li>The panel shows your <strong>HP</strong> and <strong>Mana</strong>. Choices with a <strong>◇ cost</strong> can only be made if you have enough mana.</li>
+        <li><strong>Strategy</strong> works as armor: each point blocks part of the damage, up to 60% of every hit.</li>
+        <li>If your HP hits zero, the simulation ends. At very low HP you enter a <strong>Critical state</strong>, and some routes only appear at that edge.</li>
+        <li>Some pacts trade <strong>max HP</strong> for power. That loss never comes back.</li>
+        <li>At the end you get a <strong>Score</strong>, a rank (S to F) and a 9:16 card to share.</li>
+      </ul>
+    </section>
+
+    <section id="screen" class="screen" hidden aria-live="polite"></section>
+  </main>
+
+  <footer class="site-footer">
+    <a href="../legal/sobre.html">About</a>
+    <a href="../legal/privacidade.html">Privacy</a>
+    <a href="../legal/contato.html">Contact</a>
+    <p>© 2026 Anime Escolhas</p>
+  </footer>
+
+  <div class="ad-slot ad-footer" data-slot="footer" aria-hidden="true" hidden></div>
+</body>
+</html>
