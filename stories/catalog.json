@@ -9,6 +9,7 @@
       "page": "pt/demo-sombras.html",
       "json": "stories/pt/demo-sombras.json",
       "accentColor": "#e11d48",
+      "estimatedTime": "~2 min",
       "cta": "Jogar agora →"
     },
     {
@@ -20,6 +21,7 @@
       "page": "en/demo-shadows.html",
       "json": "stories/en/demo-shadows.json",
       "accentColor": "#e11d48",
+      "estimatedTime": "~2 min",
       "cta": "Play now →"
     }
   ]

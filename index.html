@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <title>Anime Escolhas — Histórias interativas de anime | Interactive anime stories</title>
+  <title>Anime Escolhas — Histórias interativas de anime</title>
   <meta name="description" content="Simulações curtas de anime em que cada escolha muda o seu destino. Jogue em português ou inglês, direto no navegador, sem cadastro.">
   <link rel="canonical" href="https://anime-escolhas.pages.dev/">
   <meta property="og:type" content="website">
@@ -24,42 +24,59 @@
 <body>
   <header class="topbar">
     <a class="brand" href="index.html">Anime Escolhas</a>
-    <nav><a href="#pt">PT</a><a href="#en">EN</a></nav>
+    <nav class="lang-toggle" aria-label="Idioma / Language">
+      <button type="button" class="nav-btn" data-set-lang="pt" aria-pressed="true">PT</button>
+      <span aria-hidden="true">|</span>
+      <button type="button" class="nav-btn" data-set-lang="en" aria-pressed="false">EN</button>
+    </nav>
   </header>
 
   <main id="catalog" class="wrap" data-catalog="stories/catalog.json">
-    <section class="intro hero">
-      <p class="scene-tag">Catálogo • Catalog</p>
-      <h1>Histórias interativas de anime</h1>
-      <p class="lead">Simulações curtas, táticas e diretas: você lê, decide e vive as consequências. Cada história tem atributos ocultos, memórias que mudam rotas futuras e finais colecionáveis.</p>
-      <p class="muted">Short, tactical anime simulations: read, decide and live with the consequences. Hidden attributes, choices that are remembered and collectible endings — in Portuguese and English.</p>
-    </section>
+    <div data-lang="pt" data-title="Anime Escolhas — Histórias interativas de anime">
+      <section class="intro hero">
+        <p class="scene-tag">Catálogo</p>
+        <h1>Histórias interativas de anime</h1>
+        <p class="lead">Simulações curtas, táticas e diretas: você lê, decide e vive as consequências. Cada história tem atributos ocultos, memórias que mudam rotas futuras e finais colecionáveis.</p>
+      </section>
+      <section aria-label="Histórias em português">
+        <div id="catalog-pt" class="catalog-grid"></div>
+      </section>
+      <section class="intro">
+        <h2>Como funciona</h2>
+        <ul>
+          <li>Sem cadastro: seus finais desbloqueados ficam salvos apenas no seu navegador.</li>
+          <li>As escolhas mexem em quatro atributos: Estratégia, Frieza, Lealdade e Impulso.</li>
+          <li>Algumas decisões abrem rotas secretas mais tarde.</li>
+          <li>No fim, você recebe uma patente (Rank S a F) e um card 9:16 para compartilhar.</li>
+        </ul>
+      </section>
+    </div>
 
-    <section id="pt" aria-labelledby="h-pt">
-      <h2 id="h-pt">Em português</h2>
-      <div id="catalog-pt" class="catalog-grid"></div>
-    </section>
-
-    <section id="en" aria-labelledby="h-en">
-      <h2 id="h-en">In English</h2>
-      <div id="catalog-en" class="catalog-grid"></div>
-    </section>
-
-    <section class="intro">
-      <h2>Como funciona • How it works</h2>
-      <ul>
-        <li>Sem cadastro: seus finais desbloqueados ficam salvos apenas no seu navegador. <span class="muted">No sign-up: unlocked endings stay in your browser only.</span></li>
-        <li>Escolhas mexem em quatro atributos — Estratégia, Frieza, Lealdade e Impulso. <span class="muted">Choices shape four attributes.</span></li>
-        <li>Algumas decisões abrem rotas secretas mais tarde. <span class="muted">Some decisions unlock secret routes later.</span></li>
-        <li>No fim, gere um card 9:16 para compartilhar. <span class="muted">At the end, share a 9:16 card.</span></li>
-      </ul>
-    </section>
+    <div data-lang="en" data-title="Anime Escolhas — Interactive anime stories" hidden>
+      <section class="intro hero">
+        <p class="scene-tag">Catalog</p>
+        <h1>Interactive anime stories</h1>
+        <p class="lead">Short, tactical simulations: read, decide and live with the consequences. Every story has hidden attributes, memories that change later routes and collectible endings.</p>
+      </section>
+      <section aria-label="Stories in English">
+        <div id="catalog-en" class="catalog-grid"></div>
+      </section>
+      <section class="intro">
+        <h2>How it works</h2>
+        <ul>
+          <li>No sign-up: your unlocked endings are saved only in your browser.</li>
+          <li>Choices shape four attributes: Strategy, Coldness, Loyalty and Impulse.</li>
+          <li>Some decisions unlock secret routes later on.</li>
+          <li>At the end you earn a rank (S to F) and a 9:16 card to share.</li>
+        </ul>
+      </section>
+    </div>
   </main>
 
   <footer class="site-footer">
-    <a href="legal/sobre.html">Sobre</a>
-    <a href="legal/privacidade.html">Privacidade</a>
-    <a href="legal/contato.html">Contato</a>
+    <a href="legal/sobre.html">Sobre / About</a>
+    <a href="legal/privacidade.html">Privacidade / Privacy</a>
+    <a href="legal/contato.html">Contato / Contact</a>
     <p>© 2026 Anime Escolhas</p>
   </footer>
 </body>

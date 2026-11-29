@@ -4,7 +4,13 @@
 export const CONFIG = Object.freeze({
   siteName: 'Anime Escolhas',
   siteUrl: 'https://anime-escolhas.pages.dev',
+  // Anúncios desligados: os 3 slots ficam ocultos e o rodapé não reserva espaço.
+  // Troque para true quando o AdSense for aprovado (e libere os domínios do Google na CSP de _headers).
+  ADS_ENABLED: false,
   storagePrefix: 'ase:endings:',
+  langKey: 'ase:lang',
+  soundKey: 'ase:sound',
+  rankColors: { S: '#facc15', A: '#22d3ee', B: '#34d399', C: '#94a3b8', F: '#f43f5e' },
   cardWidth: 1080,
   cardHeight: 1920,
   cardFont: "'Rajdhani', 'Inter', system-ui, sans-serif",
@@ -27,6 +33,10 @@ export const CONFIG = Object.freeze({
       shared: 'Card compartilhado!',
       downloaded: 'Card salvo como PNG.',
       shareError: 'Não foi possível gerar o card.',
+      sound: 'Som',
+      memory: '◆ Memória gravada',
+      rank: 'Rank',
+      endingsShort: 'finais',
       rarity: { Comum: 'Comum', Raro: 'Raro', Secreto: 'Secreto' }
     },
     en: {
@@ -45,6 +55,10 @@ export const CONFIG = Object.freeze({
       shared: 'Card shared!',
       downloaded: 'Card saved as PNG.',
       shareError: 'Could not build the card.',
+      sound: 'Sound',
+      memory: '◆ Memory saved',
+      rank: 'Rank',
+      endingsShort: 'endings',
       rarity: { Comum: 'Common', Raro: 'Rare', Secreto: 'Secret' }
     }
   }

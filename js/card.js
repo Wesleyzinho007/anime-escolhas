@@ -53,7 +53,7 @@ export async function drawCard(story, diag, T) {
   ctx.textBaseline = 'top';
   ctx.fillStyle = '#8a90a2';
   ctx.font = `600 38px ${F}`;
-  ctx.fillText(String(story.title).toUpperCase(), 90, 130);
+  ctx.fillText(String(story.title).toUpperCase(), 90, 130, W - 180 - 260); // maxWidth: não invade o selo
 
   // Selo de raridade.
   const rarityKey = diag.ending.rarity;
@@ -68,9 +68,33 @@ export async function drawCard(story, diag, T) {
   ctx.fillStyle = rarityColor;
   ctx.fillText(rarityText, 135, 250);
 
+  // Selo de patente (RANK S/A/B/C/F) no canto superior direito, fora da área do título.
+  const rank = diag.rank || 'C';
+  const rankColor = CONFIG.rankColors[rank] || accent;
+  const sx = W - 90 - 230;
+  const sy = 120;
+  ctx.save();
+  ctx.shadowColor = rankColor;
+  ctx.shadowBlur = 40;
+  ctx.fillStyle = 'rgba(10,12,18,0.92)';
+  ctx.beginPath();
+  if (ctx.roundRect) ctx.roundRect(sx, sy, 230, 250, 28); else ctx.rect(sx, sy, 230, 250);
+  ctx.fill();
+  ctx.restore();
+  ctx.lineWidth = 6;
+  ctx.strokeStyle = rankColor;
+  ctx.stroke();
+  ctx.textAlign = 'center';
+  ctx.fillStyle = rankColor;
+  ctx.font = `700 40px ${F}`;
+  ctx.fillText((T.rank || 'Rank').toUpperCase(), sx + 115, sy + 26);
+  ctx.font = `700 170px ${F}`;
+  ctx.fillText(rank, sx + 115, sy + 70);
+  ctx.textAlign = 'left';
+
   ctx.fillStyle = '#f1f3f8';
-  ctx.font = `700 124px ${F}`;
-  let y = wrapText(ctx, diag.ending.title, 90, 400, W - 180, 128);
+  ctx.font = `700 118px ${F}`;
+  let y = wrapText(ctx, diag.ending.title, 90, 450, W - 180, 124);
   ctx.fillStyle = accent;
   ctx.font = `600 60px ${F}`;
   y = wrapText(ctx, diag.ending.archetype, 90, y + 30, W - 180, 70);

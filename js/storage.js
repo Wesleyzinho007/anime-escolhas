@@ -1,7 +1,10 @@
-// storage.js — coleção de finais desbloqueados, salva no localStorage por história (sem login).
+// storage.js — persistência local sem login:
+// - localStorage: finais desbloqueados por história e idioma preferido;
+// - sessionStorage: mortes da sessão atual (usadas no cálculo da patente).
 import { CONFIG } from './config.js';
 
 const keyFor = (storyId) => CONFIG.storagePrefix + storyId;
+const deathsKey = (storyId) => `ase:deaths:${storyId}`;
 
 // Lê a lista de finais desbloqueados; devolve [] se o storage estiver bloqueado ou corrompido.
 export function getUnlocked(storyId) {
@@ -23,4 +26,27 @@ export function unlockEnding(storyId, endingId) {
     // Navegação privada ou storage cheio: o jogo continua funcionando, só não persiste.
   }
   return list;
+}
+
+// Mortes da sessão (zeram ao fechar a aba ou ao concluir um final de sobrevivência).
+export function getDeaths(storyId) {
+  try { return Number(sessionStorage.getItem(deathsKey(storyId))) || 0; } catch { return 0; }
+}
+export function addDeath(storyId) {
+  try { sessionStorage.setItem(deathsKey(storyId), String(getDeaths(storyId) + 1)); } catch { /* ignora */ }
+}
+export function resetDeaths(storyId) {
+  try { sessionStorage.removeItem(deathsKey(storyId)); } catch { /* ignora */ }
+}
+
+// Idioma preferido: salvo -> idioma do navegador -> inglês.
+export function getLang() {
+  try {
+    const saved = localStorage.getItem(CONFIG.langKey);
+    if (saved === 'pt' || saved === 'en') return saved;
+  } catch { /* ignora */ }
+  return (navigator.language || '').toLowerCase().startsWith('pt') ? 'pt' : 'en';
+}
+export function setLang(lang) {
+  try { localStorage.setItem(CONFIG.langKey, lang); } catch { /* ignora */ }
 }
