@@ -1,0 +1,26 @@
+{
+  "stories": [
+    {
+      "id": "demo-sombras",
+      "lang": "pt",
+      "title": "Protocolo Sombra",
+      "subtitle": "Uma noite. Um alvo. Nenhuma segunda chance.",
+      "synopsis": "Infiltração tática sob a chuva de Kurogane. Quatro cenas, dois destinos — e cada escolha fica gravada.",
+      "page": "pt/demo-sombras.html",
+      "json": "stories/pt/demo-sombras.json",
+      "accentColor": "#e11d48",
+      "cta": "Jogar agora →"
+    },
+    {
+      "id": "demo-shadows",
+      "lang": "en",
+      "title": "Shadow Protocol",
+      "subtitle": "One night. One target. No second chances.",
+      "synopsis": "A tactical infiltration under the Kurogane rain. Four scenes, two fates — and every choice is remembered.",
+      "page": "en/demo-shadows.html",
+      "json": "stories/en/demo-shadows.json",
+      "accentColor": "#e11d48",
+      "cta": "Play now →"
+    }
+  ]
+}

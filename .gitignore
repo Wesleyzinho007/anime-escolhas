@@ -1,0 +1,23 @@
+# Segredos e variáveis de ambiente
+.env
+.env.*
+*.pem
+*.key
+
+# Sistema operacional
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Logs e temporários
+*.log
+npm-debug.log*
+*.tmp
+*.swp
+tmp/
+
+# Ferramentas / IDEs
+.idea/
+.vscode/
+.wrangler/
+.claude/

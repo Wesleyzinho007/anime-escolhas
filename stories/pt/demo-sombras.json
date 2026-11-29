@@ -1,0 +1,123 @@
+{
+  "id": "demo-sombras",
+  "lang": "pt",
+  "title": "Protocolo Sombra",
+  "subtitle": "Uma noite. Um alvo. Nenhuma segunda chance.",
+  "cover": "../assets/images/demo-sombras-cover.webp",
+  "accentColor": "#e11d48",
+  "attributes": {
+    "estrategia": { "label": "Estratégia", "initial": 0 },
+    "frieza": { "label": "Frieza", "initial": 0 },
+    "lealdade": { "label": "Lealdade", "initial": 0 },
+    "impulso": { "label": "Impulso", "initial": 0 }
+  },
+  "startScene": "c1",
+  "scenes": {
+    "c1": {
+      "tag": "ATO I • 02:14",
+      "image": "",
+      "text": "A chuva cobre os telhados do distrito de Kurogane. Ren, o informante que você precisa capturar, está a três prédios de distância, cercado por dois guardas. Kaito, seu parceiro, espera o sinal no beco lá embaixo. Você tem segundos para decidir.",
+      "choices": [
+        {
+          "text": "Observar o telhado e mapear as rotas antes de agir",
+          "effects": { "estrategia": 1, "frieza": 1 },
+          "setFlags": ["observou_telhado"],
+          "next": "c2"
+        },
+        {
+          "text": "Saltar agora e atacar os guardas de frente",
+          "effects": { "impulso": 2 },
+          "next": "morte_impulsiva"
+        }
+      ]
+    },
+    "c2": {
+      "tag": "ATO II • 02:19",
+      "image": "",
+      "text": "Um disparo silencioso atinge Kaito no ombro. Ele cai atrás de uma caixa d'água, pressionando o ferimento. \"Vai sem mim\", ele sussurra. Os guardas já se movem em direção ao som.",
+      "choices": [
+        {
+          "text": "Carregar Kaito até a cobertura segura",
+          "effects": { "lealdade": 2 },
+          "setFlags": ["salvou_kaito"],
+          "next": "c3"
+        },
+        {
+          "text": "Deixá-lo para trás e seguir sozinho",
+          "effects": { "frieza": 2 },
+          "next": "c3"
+        }
+      ]
+    },
+    "c3": {
+      "tag": "ATO III • 02:26",
+      "image": "",
+      "text": "Você chega à porta de serviço do prédio de Ren. Um guarda solitário fuma sob a marquise, de costas. A fechadura é eletrônica e o alarme pisca em vermelho.",
+      "choices": [
+        {
+          "text": "Usar a rota de manutenção que você mapeou do telhado",
+          "requires": { "minAttr": { "estrategia": 1 }, "flags": ["observou_telhado"] },
+          "effects": { "estrategia": 2 },
+          "setFlags": ["rota_secreta"],
+          "next": "c4"
+        },
+        {
+          "text": "Arrombar a porta antes que ele se vire",
+          "effects": { "impulso": 2 },
+          "next": "morte_impulsiva"
+        },
+        {
+          "text": "Esperar nas sombras até o guarda se afastar",
+          "effects": { "frieza": 1, "estrategia": 1 },
+          "next": "c4"
+        }
+      ]
+    },
+    "c4": {
+      "tag": "ATO IV • 02:33",
+      "image": "",
+      "text": "Ren está sozinho no último andar, queimando documentos. Ao ver você, ergue as mãos: \"Eu sei quem traiu o clã. Me deixe viver e eu entrego os nomes.\" Passos ecoam na escada.",
+      "choices": [
+        {
+          "text": "Ignorar a oferta e encerrar a missão à força",
+          "effects": { "impulso": 2 },
+          "next": "morte_impulsiva"
+        },
+        {
+          "text": "Aceitar o acordo e fugir com Ren e os nomes",
+          "effects": { "lealdade": 1, "estrategia": 1 },
+          "next": "sombra_desperta"
+        }
+      ]
+    }
+  },
+  "endings": {
+    "morte_impulsiva": {
+      "type": "death",
+      "rarity": "Comum",
+      "title": "Fim Prematuro",
+      "archetype": "Lâmina Precipitada",
+      "image": "",
+      "summary": "Você agiu antes de entender o terreno. O aço encontrou você primeiro, e a chuva apagou seus rastros antes do amanhecer."
+    },
+    "sombra_desperta": {
+      "type": "ending",
+      "rarity": "Raro",
+      "title": "Sombra Desperta",
+      "archetype": "Estrategista da Noite",
+      "image": "",
+      "summary": "Você deixou Kurogane com a verdade nas mãos. A traição do clã agora tem nomes, e a próxima caçada será sua."
+    }
+  },
+  "flagInsights": [
+    { "flag": "observou_telhado", "text": "Você leu o terreno antes de agir: cada rota mapeada virou vantagem." },
+    { "flag": "salvou_kaito", "text": "Você não abandonou Kaito. A lealdade custou tempo, mas garantiu um aliado para a vida." },
+    { "flag": "rota_secreta", "text": "A rota de manutenção só existia para quem olhou do alto. A paciência abriu a porta que a força não abriria." }
+  ],
+  "attributeProfiles": {
+    "estrategia": "Mente Analítica: você vence a luta antes que ela comece, transformando informação em vantagem.",
+    "frieza": "Pragmatismo Absoluto: emoções não guiam sua lâmina; só o resultado da missão importa.",
+    "lealdade": "Código Inabalável: ninguém fica para trás, mesmo quando isso coloca tudo em risco.",
+    "impulso": "Instinto Direto: você age primeiro e pensa depois — às vezes rápido demais."
+  }
+}

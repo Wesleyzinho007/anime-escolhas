@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Protocolo Sombra — Simulação interativa de anime | Shadow Protocol</title>
+  <meta name="description" content="Infiltração tática sob a chuva de Kurogane: quatro cenas, dois finais e escolhas que ficam gravadas. Jogue grátis no navegador, sem cadastro.">
+  <link rel="canonical" href="https://anime-sim-engine.pages.dev/pt/demo-sombras.html">
+  <link rel="alternate" hreflang="pt-BR" href="https://anime-sim-engine.pages.dev/pt/demo-sombras.html">
+  <link rel="alternate" hreflang="en" href="https://anime-sim-engine.pages.dev/en/demo-shadows.html">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Shadow Protocol">
+  <meta property="og:title" content="Protocolo Sombra — Uma noite. Um alvo. Nenhuma segunda chance.">
+  <meta property="og:description" content="Simulação interativa de anime: decida, sobreviva e descubra seu arquétipo. Sem cadastro.">
+  <meta property="og:url" content="https://anime-sim-engine.pages.dev/pt/demo-sombras.html">
+  <meta property="og:locale" content="pt_BR">
+  <meta name="twitter:card" content="summary">
+  <meta name="theme-color" content="#0b0d12">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Rajdhani:wght@500;600;700&display=swap">
+  <link rel="stylesheet" href="../css/main.css">
+  <script type="module" src="../js/ui.js"></script>
+</head>
+<body class="has-ad-footer">
+  <header class="topbar">
+    <a class="brand" href="../index.html">Shadow Protocol</a>
+    <nav><a href="../index.html">Catálogo</a><a href="../en/demo-shadows.html" hreflang="en">EN</a></nav>
+  </header>
+
+  <main id="game" class="wrap" data-story="../stories/pt/demo-sombras.json">
+    <section id="intro" class="intro">
+      <div id="cover" class="visual cover"></div>
+      <p class="scene-tag">Simulação • Demo</p>
+      <h1>Protocolo Sombra</h1>
+      <p class="lead">Uma noite. Um alvo. Nenhuma segunda chance.</p>
+
+      <h2>Sinopse</h2>
+      <p>Kurogane é um distrito de telhados molhados, letreiros apagados e acordos feitos no escuro. Você é um agente do clã enviado para capturar Ren, um informante que sabe demais. A missão parece simples até o primeiro disparo atingir Kaito, seu parceiro, e a noite se transformar em uma sequência de decisões impossíveis.</p>
+      <p>Em quatro atos curtos, você escolhe entre observar ou atacar, salvar ou abandonar, forçar ou esperar. Nada é esquecido: o que você faz no telhado decide quais portas existirão lá embaixo. No fim, o motor cruza seus atributos com as memórias que você deixou para revelar o seu arquétipo.</p>
+
+      <h2>Como jogar</h2>
+      <ul>
+        <li>Leia a cena e toque em uma das escolhas. Não há tempo limite.</li>
+        <li>Cada decisão soma pontos em <strong>Estratégia</strong>, <strong>Frieza</strong>, <strong>Lealdade</strong> ou <strong>Impulso</strong>.</li>
+        <li>Escolhas marcadas com <strong>◆ Rota desbloqueada</strong> só aparecem porque algo que você fez antes abriu esse caminho.</li>
+        <li>Agir sem pensar pode encerrar a simulação cedo. Os finais descobertos ficam salvos neste navegador.</li>
+        <li>No final, gere um card 9:16 com seu resultado para compartilhar.</li>
+      </ul>
+
+      <div id="collection" class="collection"></div>
+      <button id="start-btn" class="btn primary" type="button" disabled>Iniciar Simulação</button>
+    </section>
+
+    <section id="screen" class="screen" hidden aria-live="polite"></section>
+  </main>
+
+  <footer class="site-footer">
+    <a href="../legal/sobre.html">Sobre</a>
+    <a href="../legal/privacidade.html">Privacidade</a>
+    <a href="../legal/contato.html">Contato</a>
+    <p>© 2026 Shadow Protocol</p>
+  </footer>
+
+  <div class="ad-slot ad-footer" data-slot="footer" aria-hidden="true"></div>
+</body>
+</html>

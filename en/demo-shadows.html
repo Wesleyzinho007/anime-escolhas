@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Shadow Protocol — Interactive anime simulation</title>
+  <meta name="description" content="A tactical infiltration under the Kurogane rain: four scenes, two endings and choices that are remembered. Play free in your browser, no sign-up.">
+  <link rel="canonical" href="https://anime-sim-engine.pages.dev/en/demo-shadows.html">
+  <link rel="alternate" hreflang="en" href="https://anime-sim-engine.pages.dev/en/demo-shadows.html">
+  <link rel="alternate" hreflang="pt-BR" href="https://anime-sim-engine.pages.dev/pt/demo-sombras.html">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Shadow Protocol">
+  <meta property="og:title" content="Shadow Protocol — One night. One target. No second chances.">
+  <meta property="og:description" content="Interactive anime simulation: decide, survive and discover your archetype. No sign-up.">
+  <meta property="og:url" content="https://anime-sim-engine.pages.dev/en/demo-shadows.html">
+  <meta property="og:locale" content="en_US">
+  <meta name="twitter:card" content="summary">
+  <meta name="theme-color" content="#0b0d12">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Rajdhani:wght@500;600;700&display=swap">
+  <link rel="stylesheet" href="../css/main.css">
+  <script type="module" src="../js/ui.js"></script>
+</head>
+<body class="has-ad-footer">
+  <header class="topbar">
+    <a class="brand" href="../index.html">Shadow Protocol</a>
+    <nav><a href="../index.html#en">Catalog</a><a href="../pt/demo-sombras.html" hreflang="pt-BR">PT</a></nav>
+  </header>
+
+  <main id="game" class="wrap" data-story="../stories/en/demo-shadows.json">
+    <section id="intro" class="intro">
+      <div id="cover" class="visual cover"></div>
+      <p class="scene-tag">Simulation • Demo</p>
+      <h1>Shadow Protocol</h1>
+      <p class="lead">One night. One target. No second chances.</p>
+
+      <h2>Synopsis</h2>
+      <p>Kurogane is a district of wet rooftops, dead neon signs and deals made in the dark. You are a clan operative sent to capture Ren, an informant who knows too much. The mission looks simple until the first shot hits Kaito, your partner, and the night turns into a chain of impossible decisions.</p>
+      <p>Across four short acts you choose between watching or striking, saving or abandoning, forcing or waiting. Nothing is forgotten: what you do on the rooftop decides which doors exist below. At the end, the engine crosses your attributes with the memories you left behind to reveal your archetype.</p>
+
+      <h2>How to play</h2>
+      <ul>
+        <li>Read the scene and tap one of the choices. There is no time limit.</li>
+        <li>Every decision adds points to <strong>Strategy</strong>, <strong>Coldness</strong>, <strong>Loyalty</strong> or <strong>Impulse</strong>.</li>
+        <li>Choices marked <strong>◆ Route unlocked</strong> only appear because something you did earlier opened that path.</li>
+        <li>Acting without thinking can end the simulation early. Discovered endings are saved in this browser.</li>
+        <li>At the end, build a 9:16 card with your result to share.</li>
+      </ul>
+
+      <div id="collection" class="collection"></div>
+      <button id="start-btn" class="btn primary" type="button" disabled>Start Simulation</button>
+    </section>
+
+    <section id="screen" class="screen" hidden aria-live="polite"></section>
+  </main>
+
+  <footer class="site-footer">
+    <a href="../legal/sobre.html">About</a>
+    <a href="../legal/privacidade.html">Privacy</a>
+    <a href="../legal/contato.html">Contact</a>
+    <p>© 2026 Shadow Protocol</p>
+  </footer>
+
+  <div class="ad-slot ad-footer" data-slot="footer" aria-hidden="true"></div>
+</body>
+</html>

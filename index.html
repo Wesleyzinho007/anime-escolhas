@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Shadow Protocol — Histórias interativas de anime | Interactive anime stories</title>
+  <meta name="description" content="Simulações curtas de anime em que cada escolha muda o seu destino. Jogue em português ou inglês, direto no navegador, sem cadastro.">
+  <link rel="canonical" href="https://anime-sim-engine.pages.dev/">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Shadow Protocol">
+  <meta property="og:title" content="Shadow Protocol — Histórias interativas de anime">
+  <meta property="og:description" content="Simulações curtas de anime em que cada escolha muda o seu destino. PT e EN, sem cadastro.">
+  <meta property="og:url" content="https://anime-sim-engine.pages.dev/">
+  <meta property="og:locale" content="pt_BR">
+  <meta property="og:locale:alternate" content="en_US">
+  <meta name="twitter:card" content="summary">
+  <meta name="theme-color" content="#0b0d12">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Rajdhani:wght@500;600;700&display=swap">
+  <link rel="stylesheet" href="css/main.css">
+  <script type="module" src="js/ui.js"></script>
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="index.html">Shadow Protocol</a>
+    <nav><a href="#pt">PT</a><a href="#en">EN</a></nav>
+  </header>
+
+  <main id="catalog" class="wrap" data-catalog="stories/catalog.json">
+    <section class="intro hero">
+      <p class="scene-tag">Catálogo • Catalog</p>
+      <h1>Histórias interativas de anime</h1>
+      <p class="lead">Simulações curtas, táticas e diretas: você lê, decide e vive as consequências. Cada história tem atributos ocultos, memórias que mudam rotas futuras e finais colecionáveis.</p>
+      <p class="muted">Short, tactical anime simulations: read, decide and live with the consequences. Hidden attributes, choices that are remembered and collectible endings — in Portuguese and English.</p>
+    </section>
+
+    <section id="pt" aria-labelledby="h-pt">
+      <h2 id="h-pt">Em português</h2>
+      <div id="catalog-pt" class="catalog-grid"></div>
+    </section>
+
+    <section id="en" aria-labelledby="h-en">
+      <h2 id="h-en">In English</h2>
+      <div id="catalog-en" class="catalog-grid"></div>
+    </section>
+
+    <section class="intro">
+      <h2>Como funciona • How it works</h2>
+      <ul>
+        <li>Sem cadastro: seus finais desbloqueados ficam salvos apenas no seu navegador. <span class="muted">No sign-up: unlocked endings stay in your browser only.</span></li>
+        <li>Escolhas mexem em quatro atributos — Estratégia, Frieza, Lealdade e Impulso. <span class="muted">Choices shape four attributes.</span></li>
+        <li>Algumas decisões abrem rotas secretas mais tarde. <span class="muted">Some decisions unlock secret routes later.</span></li>
+        <li>No fim, gere um card 9:16 para compartilhar. <span class="muted">At the end, share a 9:16 card.</span></li>
+      </ul>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <a href="legal/sobre.html">Sobre</a>
+    <a href="legal/privacidade.html">Privacidade</a>
+    <a href="legal/contato.html">Contato</a>
+    <p>© 2026 Shadow Protocol</p>
+  </footer>
+</body>
+</html>

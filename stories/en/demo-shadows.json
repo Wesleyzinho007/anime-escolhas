@@ -1,0 +1,123 @@
+{
+  "id": "demo-shadows",
+  "lang": "en",
+  "title": "Shadow Protocol",
+  "subtitle": "One night. One target. No second chances.",
+  "cover": "../assets/images/demo-shadows-cover.webp",
+  "accentColor": "#e11d48",
+  "attributes": {
+    "estrategia": { "label": "Strategy", "initial": 0 },
+    "frieza": { "label": "Coldness", "initial": 0 },
+    "lealdade": { "label": "Loyalty", "initial": 0 },
+    "impulso": { "label": "Impulse", "initial": 0 }
+  },
+  "startScene": "c1",
+  "scenes": {
+    "c1": {
+      "tag": "ACT I • 02:14",
+      "image": "",
+      "text": "Rain blankets the rooftops of the Kurogane district. Ren, the informant you must capture, is three buildings away, flanked by two guards. Kaito, your partner, waits for the signal in the alley below. You have seconds to decide.",
+      "choices": [
+        {
+          "text": "Study the rooftops and map the routes before acting",
+          "effects": { "estrategia": 1, "frieza": 1 },
+          "setFlags": ["observou_telhado"],
+          "next": "c2"
+        },
+        {
+          "text": "Jump now and attack the guards head-on",
+          "effects": { "impulso": 2 },
+          "next": "morte_impulsiva"
+        }
+      ]
+    },
+    "c2": {
+      "tag": "ACT II • 02:19",
+      "image": "",
+      "text": "A silenced shot hits Kaito in the shoulder. He drops behind a water tank, pressing on the wound. \"Go without me,\" he whispers. The guards are already moving toward the sound.",
+      "choices": [
+        {
+          "text": "Carry Kaito to safe cover",
+          "effects": { "lealdade": 2 },
+          "setFlags": ["salvou_kaito"],
+          "next": "c3"
+        },
+        {
+          "text": "Leave him behind and go on alone",
+          "effects": { "frieza": 2 },
+          "next": "c3"
+        }
+      ]
+    },
+    "c3": {
+      "tag": "ACT III • 02:26",
+      "image": "",
+      "text": "You reach the service door of Ren's building. A lone guard smokes under the awning, his back to you. The lock is electronic and the alarm blinks red.",
+      "choices": [
+        {
+          "text": "Take the maintenance route you mapped from the rooftop",
+          "requires": { "minAttr": { "estrategia": 1 }, "flags": ["observou_telhado"] },
+          "effects": { "estrategia": 2 },
+          "setFlags": ["rota_secreta"],
+          "next": "c4"
+        },
+        {
+          "text": "Force the door before he turns around",
+          "effects": { "impulso": 2 },
+          "next": "morte_impulsiva"
+        },
+        {
+          "text": "Wait in the shadows until the guard walks away",
+          "effects": { "frieza": 1, "estrategia": 1 },
+          "next": "c4"
+        }
+      ]
+    },
+    "c4": {
+      "tag": "ACT IV • 02:33",
+      "image": "",
+      "text": "Ren is alone on the top floor, burning documents. When he sees you, he raises his hands: \"I know who betrayed the clan. Let me live and I'll give you the names.\" Footsteps echo on the stairs.",
+      "choices": [
+        {
+          "text": "Ignore the offer and end the mission by force",
+          "effects": { "impulso": 2 },
+          "next": "morte_impulsiva"
+        },
+        {
+          "text": "Take the deal and escape with Ren and the names",
+          "effects": { "lealdade": 1, "estrategia": 1 },
+          "next": "sombra_desperta"
+        }
+      ]
+    }
+  },
+  "endings": {
+    "morte_impulsiva": {
+      "type": "death",
+      "rarity": "Comum",
+      "title": "Premature End",
+      "archetype": "Reckless Blade",
+      "image": "",
+      "summary": "You moved before you understood the ground. The steel found you first, and the rain washed away your tracks before dawn."
+    },
+    "sombra_desperta": {
+      "type": "ending",
+      "rarity": "Raro",
+      "title": "Shadow Awakened",
+      "archetype": "Night Strategist",
+      "image": "",
+      "summary": "You left Kurogane with the truth in your hands. The clan's betrayal now has names, and the next hunt will be yours."
+    }
+  },
+  "flagInsights": [
+    { "flag": "observou_telhado", "text": "You read the terrain before acting: every mapped route became an advantage." },
+    { "flag": "salvou_kaito", "text": "You didn't abandon Kaito. Loyalty cost you time, but earned you an ally for life." },
+    { "flag": "rota_secreta", "text": "The maintenance route only existed for those who looked from above. Patience opened the door force never would." }
+  ],
+  "attributeProfiles": {
+    "estrategia": "Analytical Mind: you win the fight before it begins, turning information into leverage.",
+    "frieza": "Absolute Pragmatism: emotions don't guide your blade; only the mission outcome matters.",
+    "lealdade": "Unbreakable Code: no one gets left behind, even when it puts everything at risk.",
+    "impulso": "Raw Instinct: you act first and think later — sometimes too fast."
+  }
+}
