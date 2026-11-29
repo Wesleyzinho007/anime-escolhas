@@ -3,8 +3,9 @@
   "lang": "en",
   "title": "Shadow Protocol",
   "subtitle": "One night. One target. No second chances.",
-  "cover": "../assets/images/demo-shadows-cover.webp",
+  "cover": "",
   "accentColor": "#e11d48",
+  "theme": "dossier",
   "attributes": {
     "estrategia": { "label": "Strategy", "initial": 0 },
     "frieza": { "label": "Coldness", "initial": 0 },

@@ -69,15 +69,20 @@ export function wordCount(str) {
   return String(str || '').replace(/\*\*/g, ' ').split(/\s+/).filter(Boolean).length;
 }
 
-// Timer de tensão calibrado por palavra (só histórias com vitals). Devolve segundos ou null.
-// duração = min(28, max(12, ceil(palavras / 2.2) + buffer)); buffer 6 (ou 4 em "highTension").
+// Timer de tensão v3 (só histórias com vitals). Devolve segundos ou null.
+// Conta SÓ as palavras do corpo da cena (o texto dos botões não entra mais, evitando travar no teto).
+//   cena normal:        clamp(ceil(palavras / 2.6) + 5, 13, 19)
+//   cena "highTension": clamp(ceil(palavras / 3.0) + 3, 10, 13)
+export const TIMER = Object.freeze({
+  normal: { div: 2.6, add: 5, min: 13, max: 19 },
+  tension: { div: 3.0, add: 3, min: 10, max: 13 }
+});
 export function sceneTimer(story, state) {
   if (!story.vitals || story.vitals.timer === false) return null;
   const scene = story.scenes[state.scene];
   if (!scene || scene.timer === false) return null;
-  const words = wordCount(scene.text) + availableChoices(story, state).reduce((n, o) => n + wordCount(choiceLabel(o.choice)), 0);
-  const buffer = scene.highTension ? 4 : 6;
-  return Math.min(28, Math.max(12, Math.ceil(words / 2.2) + buffer));
+  const p = scene.highTension ? TIMER.tension : TIMER.normal;
+  return clamp(Math.ceil(wordCount(scene.text) / p.div) + p.add, p.min, p.max);
 }
 
 // Escolha aplicada quando o tempo esgota: a marcada "isTimeoutFallback" (se jogável) ou a primeira jogável.
@@ -208,5 +213,9 @@ export function diagnose(story, state, endingId, priorDeaths = 0) {
     vitals: state.vitals
   });
   const score = computeScore(state, ending);
-  return { endingId, ending, dominant, profile, insights, attrs, rank, score, vitals: state.vitals };
+  // Morte (instantânea ou por HP): o sinal vital zera na tela final e no card.
+  // O score acima já foi calculado com o estado real, então o resultado continua determinístico.
+  const signalLost = Boolean(state.vitals && ending?.type === 'death');
+  const vitals = signalLost ? { ...state.vitals, hp: 0 } : state.vitals;
+  return { endingId, ending, dominant, profile, insights, attrs, rank, score, vitals, signalLost };
 }

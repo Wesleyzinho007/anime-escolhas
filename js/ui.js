@@ -1,5 +1,5 @@
-// ui.js — ponto de entrada: catálogo (index) e jogo (/pt e /en).
-// Segurança: dados do JSON entram SOMENTE via textContent, createTextNode e document.createElement.
+// ui.js — ponto de entrada: catálogo (index) e jogo (/pt e /en). v3.0 "Holographic Tactical HUD".
+// Segurança: dados do JSON entram SOMENTE via textContent, createTextNode, createElement e createElementNS.
 import { CONFIG } from './config.js';
 import { createState, availableChoices, applyChoice, diagnose, isCritical, costOf, sceneTimer, timeoutChoice, liveScore } from './engine.js';
 import { getUnlocked, unlockEnding, getDeaths, addDeath, resetDeaths, getLang, setLang } from './storage.js';
@@ -9,6 +9,8 @@ import { feedback, play, isSoundOn, setSound, unlockAudio } from './fx.js';
 
 const pageLang = () => (document.documentElement.lang.startsWith('en') ? 'en' : 'pt');
 let T = CONFIG.i18n[pageLang()];
+const SVG_NS = 'http://www.w3.org/2000/svg';
+const clamp = (v, min, max) => Math.min(max, Math.max(min, v));
 
 // Cria elemento com classe, texto e filhos (ignora filhos nulos).
 function el(tag, cls, text, ...children) {
@@ -26,11 +28,32 @@ function button(cls, text, onClick) {
   return btn;
 }
 
+// Ícone SVG minimalista (traços fixos do próprio código, nunca do JSON).
+const ICONS = {
+  on: ['M4 9.5h3.5L12 5.5v13l-4.5-4H4z', 'M15.5 9a4.2 4.2 0 0 1 0 6', 'M18 6.5a7.8 7.8 0 0 1 0 11'],
+  off: ['M4 9.5h3.5L12 5.5v13l-4.5-4H4z', 'M16 9.5l5 5', 'M21 9.5l-5 5']
+};
+function svgIcon(paths) {
+  const svg = document.createElementNS(SVG_NS, 'svg');
+  svg.setAttribute('viewBox', '0 0 24 24');
+  svg.setAttribute('aria-hidden', 'true');
+  svg.setAttribute('focusable', 'false');
+  for (const d of paths) {
+    const path = document.createElementNS(SVG_NS, 'path');
+    path.setAttribute('d', d);
+    svg.append(path);
+  }
+  return svg;
+}
+
 async function loadJSON(url) {
   const res = await fetch(url);
   if (!res.ok) throw new Error(`HTTP ${res.status}: ${url}`);
   return res.json();
 }
+
+// Tema visual da história ("theme" no JSON), com reserva no tema padrão.
+const themeOf = (story) => (CONFIG.themes.includes(story?.theme) ? story.theme : CONFIG.defaultTheme);
 
 // Backdrop tático em CSS (o estado vem nas classes). Imagem válida ganha overlay escuro; se falhar, some.
 function visual(src, states = '') {
@@ -45,13 +68,13 @@ function visual(src, states = '') {
   return box;
 }
 
-// Variação do backdrop: número do ato lido do "tag" (ATO II, ACT III...) ou índice da cena.
-function actClass(story, sceneId, tag) {
+// Número do ato lido do "tag" (ATO II, ACT III...) ou, sem tag, do índice da cena.
+function actNumber(story, sceneId, tag) {
   const roman = { I: 1, II: 2, III: 3, IV: 4, V: 5, VI: 6 };
   const match = String(tag || '').match(/\b(VI|IV|V|III|II|I)\b/);
-  const n = match ? roman[match[1]] : Object.keys(story.scenes).indexOf(sceneId) + 1;
-  return `act-${((Math.max(n, 1) - 1) % 4) + 1}`;
+  return Math.max(1, match ? roman[match[1]] : Object.keys(story.scenes).indexOf(sceneId) + 1);
 }
+const actClass = (story, sceneId, tag) => `act-${((actNumber(story, sceneId, tag) - 1) % 4) + 1}`;
 
 function renderCollection(box, story, unlocked) {
   const ids = Object.keys(story.endings);
@@ -65,7 +88,7 @@ function renderCollection(box, story, unlocked) {
   box.replaceChildren(el('p', 'collection-count', `${T.collection}: ${found}/${ids.length}`), list);
 }
 
-// Mini-painel com as barras dos 4 atributos (o dominante usa a cor de destaque).
+// Mini-painel com as barras dos 4 atributos (o dominante usa a cor do tema).
 function miniBars(d) {
   const max = Math.max(CONFIG.barMin, ...d.attrs.map((a) => a.value));
   return el('div', 'mini-bars', null, ...d.attrs.map((a) => {
@@ -102,7 +125,8 @@ async function renderCatalog(root) {
       const card = el('a', 'story-card', null, visual(s.thumb || '', 'thumb act-1'),
         el('div', 'card-body', null, el('h3', null, s.title), el('p', 'sub', s.subtitle), el('p', null, s.synopsis), meta, el('span', 'cta', s.cta)));
       card.href = s.page;
-      card.style.setProperty('--accent', s.accentColor);
+      if (CONFIG.themes.includes(s.theme)) card.dataset.theme = s.theme; // cada card veste o tema da sua história
+      else if (s.accentColor) card.style.setProperty('--accent', s.accentColor);
       document.getElementById(`catalog-${s.lang}`)?.append(card);
     }
   } catch {
@@ -144,13 +168,44 @@ function countUp(node, from, to, ms, fmt) {
   requestAnimationFrame(step);
 }
 
-// Número flutuante efêmero (-14 HP, BLOQ 12, +320 PTS) que sobe e some em 900 ms.
-function floatNum(host, text, tone, i = 0) {
-  const f = el('span', `float ${tone}`, text);
-  f.style.animationDelay = `${i * 120}ms`;
-  f.addEventListener('animationend', () => f.remove());
-  setTimeout(() => f.remove(), 1400 + i * 120); // garantia quando as animações estão desligadas
-  host.append(f);
+// Pílula de telemetria na pista ABAIXO do HUD (nunca cobre os números nem encosta no topo da tela).
+function deltaPill(col, text, tone, i = 0) {
+  const pill = el('span', `dpill ${tone}`, text);
+  pill.style.animationDelay = `${i * 110}ms`;
+  pill.addEventListener('animationend', () => pill.remove());
+  setTimeout(() => pill.remove(), 2300 + i * 110); // garantia quando as animações estão desligadas
+  col.append(pill);
+}
+
+// Micro-tilt 3D: o painel inclina até ±2,5° na direção do dedo/ponteiro e volta amortecido.
+function bindTilt(area, target) {
+  if (reducedMotion()) return;
+  let raf = 0;
+  let px = 0;
+  let py = 0;
+  const set = (rx, ry) => {
+    target.style.setProperty('--rx', `${rx.toFixed(2)}deg`);
+    target.style.setProperty('--ry', `${ry.toFixed(2)}deg`);
+  };
+  const apply = () => {
+    raf = 0;
+    const r = area.getBoundingClientRect();
+    if (!r.width || !r.height) return;
+    const x = (px - r.left) / r.width - 0.5;
+    const y = (py - r.top) / r.height - 0.5;
+    set(clamp(-y * 5, -2.5, 2.5), clamp(x * 5, -2.5, 2.5));
+  };
+  const track = (e) => {
+    px = e.clientX;
+    py = e.clientY;
+    if (!raf) raf = requestAnimationFrame(apply);
+  };
+  const reset = () => set(0, 0);
+  area.addEventListener('pointermove', track, { passive: true });
+  area.addEventListener('pointerdown', track, { passive: true });
+  area.addEventListener('pointerleave', reset);
+  area.addEventListener('pointercancel', reset);
+  area.addEventListener('pointerup', (e) => { if (e.pointerType !== 'mouse') setTimeout(reset, 220); });
 }
 
 async function initGame(root) {
@@ -163,23 +218,41 @@ async function initGame(root) {
   document.body.append(progress);
   let story;
   let state;
+  let prefix = T.system; // [SISTEMA], [DOMÍNIO], [MISSÃO] ou [DOSSIÊ], conforme o tema
   let timer = null; // timer de tensão da cena atual
+  let busy = false; // trava cliques duplos durante a transição de cena
   const fmtNum = (n) => Number(n || 0).toLocaleString(pageLang() === 'pt' ? 'pt-BR' : 'en-US');
 
   const setProgress = (ratio) => {
     progress.hidden = false;
     progress.firstChild.style.width = `${Math.round(Math.min(1, ratio) * 100)}%`;
   };
-  // Sobe ao topo ANTES de trocar o DOM: evita o "flash" da parte de baixo na transição.
+  // Volta ao topo de verdade: desliga por um instante o scroll suave do <html>
+  // (com "smooth", o navegador animava a rolagem e a tela final abria lá embaixo).
+  const resetScroll = () => {
+    const html = document.documentElement;
+    const prev = html.style.scrollBehavior;
+    html.style.scrollBehavior = 'auto';
+    html.scrollTop = 0;
+    document.body.scrollTop = 0;
+    window.scrollTo(0, 0);
+    html.style.scrollBehavior = prev;
+  };
+  // Zera a rolagem ANTES de trocar o DOM, logo depois e de novo nos 2 quadros seguintes.
   const show = (node) => {
-    window.scrollTo({ top: 0, behavior: 'instant' });
+    resetScroll();
     screen.replaceChildren(node);
     screen.hidden = false;
+    resetScroll();
+    requestAnimationFrame(() => { resetScroll(); requestAnimationFrame(resetScroll); });
   };
   const paintSound = () => {
     const on = isSoundOn();
-    soundBtn.textContent = `${on ? '🔊' : '🔇'} ${T.sound}: ${on ? 'On' : 'Off'}`;
+    const label = `${T.sound}: ${on ? T.on : T.off}`;
+    soundBtn.replaceChildren(svgIcon(on ? ICONS.on : ICONS.off));
+    soundBtn.setAttribute('aria-label', label);
     soundBtn.setAttribute('aria-pressed', String(on));
+    soundBtn.title = label;
   };
   // Altura real do cabeçalho: o HUD gruda logo abaixo dele.
   const syncTopbar = () => {
@@ -195,15 +268,16 @@ async function initGame(root) {
   const start = () => {
     unlockAudio();
     stopTimer();
-    document.body.classList.add('in-game');
-    soundBtn.hidden = false;
+    // Sessão da história: o cabeçalho fica só com logo, "← Catálogo" e o ícone de som (cenas e final).
+    document.body.classList.add('in-session');
     syncTopbar();
+    requestAnimationFrame(syncTopbar);
     state = createState(story);
     intro.hidden = true;
     renderScene();
   };
 
-  // ---------- Timer de tensão (pausa com a aba oculta; tique-taque nos últimos 5 s) ----------
+  // ---------- Timer de tensão (pausa com a aba oculta; décimos e radar nos últimos 5 s) ----------
   function stopTimer() {
     if (timer) clearInterval(timer.id);
     timer = null;
@@ -212,7 +286,7 @@ async function initGame(root) {
     stopTimer();
     const bar = box.querySelector('.timer-fill');
     const label = box.querySelector('.timer-sec');
-    const t = { total: sec * 1000, left: sec * 1000, last: performance.now(), id: 0, shown: null };
+    const t = { total: sec * 1000, left: sec * 1000, last: performance.now(), id: 0, slot: '' };
     // setInterval (e não requestAnimationFrame): o tempo real conta mesmo com quadros limitados.
     const step = () => {
       if (timer !== t) return;
@@ -221,14 +295,18 @@ async function initGame(root) {
       const gap = now - t.last;
       const dt = document.visibilityState === 'hidden' || gap > 3000 ? 0 : gap;
       t.last = now;
-      t.left -= dt;
-      const secLeft = Math.max(0, Math.ceil(t.left / 1000));
-      bar.style.transform = `scaleX(${Math.max(0, t.left / t.total)})`;
-      if (secLeft !== t.shown) {
-        t.shown = secLeft;
-        label.textContent = `${secLeft}s`;
-        if (secLeft <= 5 && secLeft > 0) { box.classList.add('urgent'); play('tick'); }
+      t.left = Math.max(0, t.left - dt);
+      const s = t.left / 1000;
+      bar.style.transform = `scaleX(${t.left / t.total})`;
+      let text = `${Math.ceil(s)}s`;
+      if (s <= 5) {
+        box.classList.add('urgent');
+        text = `${s.toFixed(1).padStart(4, '0')}s`; // 04.7s
+        // Radar: 1 pulso por segundo de 5 a 2 s; depois 2 por segundo e mais agudo.
+        const slot = s > 2 ? `s${Math.ceil(s)}` : `h${Math.ceil(s * 2)}`;
+        if (s > 0 && slot !== t.slot) { t.slot = slot; play(s > 2 ? 'tick' : 'tickHi'); }
       }
+      if (label.textContent !== text) label.textContent = text;
       if (t.left <= 0) { stopTimer(); onEnd(); }
     };
     timer = t;
@@ -236,20 +314,24 @@ async function initGame(root) {
   }
   document.addEventListener('visibilitychange', () => { if (timer) timer.last = performance.now(); });
 
-  // ---------- HUD fixo: HP, recurso, PTS e timer ----------
+  // ---------- HUD de telemetria: HP e Mana segmentados com rastro de dano, PTS e timer ----------
   function meter(cls, label, value, max, prevValue) {
+    const ratio = (v) => (max ? clamp(Math.max(0, v) / max, 0, 1) : 0);
+    const from = ratio(prevValue ?? value);
+    const to = ratio(value);
     const fill = el('span', 'fill');
-    const pct = (v) => `${max ? (Math.max(0, v) / max) * 100 : 0}%`;
-    fill.style.width = pct(prevValue ?? value);
-    const box = el('div', `meter ${cls}`, null, el('span', 'm-label', label), el('span', 'm-value', `${value}/${max}`), el('span', 'track', null, fill));
-    return { box, grow: () => { fill.style.width = pct(value); } };
+    const ghost = el('span', 'ghost'); // rastro branco/carmesim que desliza 350 ms depois
+    fill.style.transform = `scaleX(${from})`;
+    ghost.style.transform = `scaleX(${from})`;
+    const box = el('div', `meter ${cls}${to < from ? ' drop' : ''}`, null,
+      el('span', 'm-label', label), el('span', 'm-value', `${value}/${max}`), el('span', 'track seg', null, ghost, fill));
+    return { box, grow: () => { fill.style.transform = `scaleX(${to})`; ghost.style.transform = `scaleX(${to})`; } };
   }
 
   function buildHud(before, delta, timerSec) {
     const sv = story.vitals;
     const v = state.vitals;
     const prev = before?.vitals;
-    const crit = isCritical(story, state);
     const from = before ? liveScore(before) : liveScore(state);
     const to = liveScore(state);
     const hp = meter('hp', sv.hp.label, v.hp, v.maxHp, prev?.hp);
@@ -258,23 +340,28 @@ async function initGame(root) {
     const pts = el('div', 'pts', null, el('span', 'm-label', T.pts), ptsValue);
     const timerBox = timerSec ? el('div', 'timer', null, el('span', 'timer-track', null, el('span', 'timer-fill')), el('span', 'timer-sec', `${timerSec}s`)) : null;
     if (timerBox) timerBox.setAttribute('aria-label', T.timer);
-    const box = el('div', `hud${crit ? ' critical' : ''}`, null, hp.box, res && res.box, pts, timerBox);
+    // Pista de deltas em 3 colunas alinhadas ao HUD: HP/Bloq · Mana · PTS.
+    const cols = [el('div', 'lane-col'), res ? el('div', 'lane-col') : null, el('div', 'lane-col pts-col')];
+    const lane = el('div', 'hud-delta-lane', null, ...cols);
+    lane.setAttribute('aria-hidden', 'true');
+    const box = el('div', `hud${res ? '' : ' no-res'}`, null, hp.box, res && res.box, pts, timerBox, lane);
     box.setAttribute('role', 'group');
     box.setAttribute('aria-label', 'HUD');
-    // Depois de montado: barras deslizam, PTS gira e os números flutuam.
+    // Depois de montado: barras caem/sobem (com rastro), PTS gira e as pílulas aparecem na pista.
     const animate = () => {
-      requestAnimationFrame(() => { hp.grow(); res?.grow(); });
-      countUp(ptsValue, from, to, 350, fmtNum);
+      requestAnimationFrame(() => requestAnimationFrame(() => { hp.grow(); res?.grow(); }));
+      countUp(ptsValue, from, to, 450, fmtNum);
+      if (to > from) pts.classList.add('up');
       const vc = delta?.vitals;
       let i = 0;
       if (vc) {
         const hpTag = sv.hp.label.toUpperCase();
-        if (vc.blocked) floatNum(hp.box, `${T.blockedShort} ${vc.blocked}`, 'info', i++);
-        if (vc.hp) floatNum(hp.box, `${signed(vc.hp)} ${hpTag}`, vc.hp > 0 ? 'pos' : 'neg', i++);
-        if (vc.maxHp) floatNum(hp.box, `${signed(vc.maxHp)} ${hpTag} ${T.maxHp.toUpperCase()}`, 'neg', i++);
-        if (vc.res && res) floatNum(res.box, `${signed(vc.res)} ${sv.resource.label.toUpperCase()}`, vc.res > 0 ? 'mana' : 'neg', 0);
+        if (vc.blocked) deltaPill(cols[0], `${T.blockedShort} ${vc.blocked}`, 'info', i++);
+        if (vc.hp) deltaPill(cols[0], `${signed(vc.hp)} ${hpTag}`, vc.hp > 0 ? 'pos' : 'neg', i++);
+        if (vc.maxHp) deltaPill(cols[0], `${signed(vc.maxHp)} ${hpTag} ${T.maxHp.toUpperCase()}`, 'neg', i++);
+        if (vc.res && cols[1]) deltaPill(cols[1], `${signed(vc.res)} ${sv.resource.label.toUpperCase()}`, vc.res > 0 ? 'mana' : 'neg', 0);
       }
-      if (to > from) floatNum(pts, `+${fmtNum(to - from)} ${T.pts}`, 'gold', 0);
+      if (to > from) deltaPill(cols[2], `+${fmtNum(to - from)} ${T.pts}`, 'gold', 0);
     };
     return { box, animate, timerBox };
   }
@@ -284,13 +371,13 @@ async function initGame(root) {
     if (!delta || !state.vitals) return;
     if (delta.vitals?.hp < 0) { feedback('damage'); flash('fx-hit', 600); }
     if (isCritical(story, state) && !(before && isCritical(story, before))) setTimeout(() => feedback('heartbeat'), 260);
-    if (liveScore(state) > liveScore(before)) setTimeout(() => play('score'), 160);
+    if (liveScore(state) > liveScore(before)) setTimeout(() => play('score'), 180);
   }
 
-  // Linha de impacto [SISTEMA] no topo da janela (alerta de tempo + feedback da escolha).
+  // Linha de consequência [SISTEMA] > ... — texto inteiro no DOM; a entrada anima a linha toda.
   function beat(delta) {
     if (!delta || (!delta.feedback && !delta.timeout)) return null;
-    const box = el('div', `beat${delta.timeout ? ' timeout' : ''}`, null, el('span', 'sys-label', T.system));
+    const box = el('div', `beat${delta.timeout ? ' timeout' : ''}`, null, el('span', 'sys-label', prefix));
     if (delta.timeout) box.append(el('span', 'beat-alert', `[${T.timeout}]`));
     if (delta.feedback) box.append(renderFormattedText(el('span', 'beat-text', '> '), delta.feedback));
     return box;
@@ -315,28 +402,37 @@ async function initGame(root) {
     return `🔒 ${T.lockFlags}`;
   }
 
-  // Botão em 2 camadas (title + subtitle + badge) ou "text" simples nas histórias antigas.
-  function choiceButton({ choice, gated, affordable, locked }) {
-    const cls = ['choice', choice.title ? 'two-layer' : '', gated ? 'gated' : '', locked ? 'locked' : '', !locked && !affordable ? 'no-res' : ''];
+  // Módulo tático de escolha: índice 01/02/03 + barra lateral por tipo
+  // (padrão = tema, risco alto = alerta, rota liberada = dourado, travada = cinza tracejado).
+  function choiceButton({ choice, gated, affordable, locked }, idx) {
+    const kind = locked ? 'locked' : gated ? 'route' : choice.risk === 'high' ? 'risk' : 'std';
+    const cls = ['choice', `k-${kind}`, choice.title ? 'two-layer' : '', !locked && !affordable ? 'no-res' : ''];
     const btn = button(cls.filter(Boolean).join(' '), null, () => {
-      if (btn.disabled) return;
+      if (btn.disabled || busy) return;
+      busy = true;
+      stopTimer();
       feedback(choice.requires ? 'unlock' : 'click');
-      proceed(choice);
+      btn.classList.add('fired'); // compressão + flash de borda + onda luminosa
+      btn.parentElement?.classList.add('committed');
+      if (reducedMotion()) proceed(choice);
+      else setTimeout(() => proceed(choice), 150);
     });
     const badge = choice.badge ? el('span', 'c-badge', choice.badge) : null;
+    const body = el('span', 'c-body');
     if (choice.title) {
-      btn.append(el('span', 'c-top', null, el('span', 'c-title', choice.title), badge));
-      if (choice.subtitle) btn.append(el('span', 'c-sub', choice.subtitle));
+      body.append(el('span', 'c-top', null, el('span', 'c-title', choice.title), badge));
+      if (choice.subtitle) body.append(el('span', 'c-sub', choice.subtitle));
     } else {
-      btn.append(...[el('span', 'c-text', choice.text), badge].filter(Boolean)); // append(null) viraria o texto "null"
+      body.append(el('span', 'c-top', null, el('span', 'c-text', choice.text), badge));
     }
     const resLabel = story.vitals?.resource?.label;
     if (locked) {
-      btn.append(el('span', 'lock-hint', lockHint(choice.requires)));
+      body.append(el('span', 'lock-hint', lockHint(choice.requires)));
     } else {
-      if (gated) btn.append(el('span', 'badge', T.unlockedRoute)); // selo discreto de rota desbloqueada
-      if (costOf(choice) && resLabel) btn.append(el('span', 'cost', `◇ ${costOf(choice)} ${resLabel}${affordable ? '' : ` · ${T.noResource}`}`));
+      if (gated) body.append(el('span', 'badge', T.unlockedRoute)); // selo discreto de rota desbloqueada
+      if (costOf(choice) && resLabel) body.append(el('span', 'cost', `◇ ${costOf(choice)} ${resLabel}${affordable ? '' : ` · ${T.noResource}`}`));
     }
+    btn.append(el('span', 'c-index', String(idx + 1).padStart(2, '0')), body);
     btn.disabled = locked || !affordable;
     return btn;
   }
@@ -354,57 +450,79 @@ async function initGame(root) {
   // Tempo esgotado: dano de hesitação + escolha de fallback. Nunca trava o jogo.
   function onTimeout() {
     const choice = timeoutChoice(story, state);
-    if (!choice) return;
+    if (!choice || busy) return;
+    busy = true;
     flash('fx-timeout', 700);
     proceed(choice, { timeout: true });
   }
 
+  // Janela do Sistema: painel de vidro chanfrado flutuando em 3D sobre a arte.
+  function holoWindow(scene, delta, crit) {
+    const act = String(actNumber(story, state.scene, scene.tag)).padStart(2, '0');
+    const status = el('span', `tel-status${crit ? ' crit' : ''}`, crit ? T.critLink : T.live);
+    const telemetry = el('p', 'sys-telemetry', null, el('span', 'tel-link', `SYS.LINK // ${T.act} ${act}`), status);
+    telemetry.setAttribute('aria-hidden', 'true');
+    const win = el('section', 'sys-window', null, telemetry,
+      el('p', 'sys-head', null, el('span', 'sys-label', prefix), el('span', 'scene-tag', scene.tag)),
+      beat(delta),
+      renderFormattedText(el('p', 'scene-text'), scene.text));
+    return el('div', 'holo-tilt', null, el('div', 'holo', null, el('span', 'holo-flash'), win));
+  }
+
   function renderScene(delta = null, before = null) {
+    busy = false;
     const scene = story.scenes[state.scene];
     const options = availableChoices(story, state);
     const hiddenRoute = options.some((o) => o.gated);
     const crit = isCritical(story, state);
+    root.classList.toggle('state-critical', crit); // classe global: bordas, janela e telemetria em alerta
     setProgress((state.path.length + 1) / (Object.keys(story.scenes).length + 1));
     const timerSec = sceneTimer(story, state);
     const hudParts = state.vitals ? buildHud(before, delta, timerSec) : null;
     const states = `${actClass(story, state.scene, scene.tag)}${hiddenRoute ? ' bd-hidden' : ''}`;
-    const stage = el('div', 'stage', null, visual(scene.image, states), delta && toasts(delta));
-    const windowBox = el('section', 'sys-window', null,
-      el('p', 'sys-head', null, el('span', 'sys-label', T.system), el('span', 'scene-tag', scene.tag)),
-      beat(delta),
-      renderFormattedText(el('p', 'scene-text'), scene.text));
-    const art = el('article', `scene enter${crit ? ' critical' : ''}${scene.highTension ? ' tension' : ''}`, null,
-      hudParts && hudParts.box, stage, windowBox, el('div', 'choices', null, ...options.map(choiceButton)));
+    const tilt = holoWindow(scene, delta, crit);
+    const stage = el('div', 'holo-stage', null, visual(scene.image, states), el('div', 'stage-fx'), delta && toasts(delta), tilt);
+    bindTilt(stage, tilt);
+    const art = el('article', `scene enter${scene.highTension ? ' tension' : ''}`, null,
+      hudParts && hudParts.box, stage, el('div', 'choices', null, ...options.map(choiceButton)));
     show(art);
     hudParts?.animate();
+    play('boot');
     cues(before, delta);
     if (timerSec && hudParts?.timerBox) startTimer(timerSec, hudParts.timerBox, onTimeout);
   }
 
   function renderEnding(endingId, delta = null, before = null) {
     stopTimer();
+    busy = false;
+    root.classList.remove('state-critical');
     const d = diagnose(story, state, endingId, getDeaths(story.id));
     const isDeath = d.ending.type === 'death';
     if (isDeath) addDeath(story.id); else resetDeaths(story.id);
     feedback(isDeath ? 'death' : 'ending');
     setProgress(1);
-    document.body.classList.remove('in-game'); // partida encerrada: troca de idioma volta ao cabeçalho
     const unlocked = unlockEnding(story.id, endingId);
     const rarityKey = String(d.ending.rarity).toLowerCase();
     const seal = el('div', `rank-seal rank-${d.rank.toLowerCase()}`, null, el('span', null, T.rank.toUpperCase()), el('strong', null, d.rank));
     seal.setAttribute('aria-label', `${T.rank} ${d.rank}`);
-    const head = el('div', 'ending-head', null, seal, el('div', null, null,
+    const head = el('div', 'ending-head', null, el('div', `seal-wrap rank-${d.rank.toLowerCase()}`, null, seal), el('div', null, null,
       el('span', `rarity rarity-${rarityKey}`, T.rarity[d.ending.rarity] || d.ending.rarity),
       el('h2', null, d.ending.title), el('p', 'archetype', d.ending.archetype)));
+    // Score final + sinal vital (morte = "SINAL PERDIDO · 0 HP", mesmo em morte instantânea).
     const scoreFrom = (before && liveScore(before)) || 0;
     const scoreValue = d.score != null ? el('strong', 'odo', fmtNum(scoreFrom)) : null;
+    const hpLabel = story.vitals?.hp?.label;
+    const stats = scoreValue ? el('div', 'stat-row', null,
+      el('p', 'stat', null, el('span', 'stat-label', T.finalScore), scoreValue),
+      el('p', `stat vital${d.signalLost ? ' lost' : ''}`, null, el('span', 'stat-label', T.vital),
+        el('strong', 'stat-value', d.signalLost ? `${T.signalLost} · 0 ${hpLabel}` : `${hpLabel} ${d.vitals.hp}/${d.vitals.maxHp}`))) : null;
     const status = el('p', 'share-status');
     status.setAttribute('aria-live', 'polite');
     const shareBtn = button('btn ghost', T.share, async () => {
       shareBtn.disabled = true;
       status.textContent = T.sharing;
       try {
-        const outcome = await shareCard(await drawCard(story, d, T), `${story.id}-${endingId}.png`, d.ending.title);
+        const outcome = await shareCard(await drawCard(story, d, T, { prefix }), `${story.id}-${endingId}.png`, d.ending.title);
         status.textContent = { shared: T.shared, downloaded: T.downloaded, error: T.shareError }[outcome] || '';
       } catch {
         status.textContent = T.shareError;
@@ -415,13 +533,11 @@ async function initGame(root) {
     const secretId = Object.keys(story.endings).find((id) => story.endings[id].rarity === 'Secreto');
     const secretPending = story.replayHint && secretId && !unlocked.includes(secretId);
     const hint = d.rank !== 'S' ? (secretPending ? story.replayHint : T.replayHint) : null;
-    const stage = el('div', 'stage slim', null, visual(d.ending.image, `slim ${isDeath ? 'bd-death' : `bd-ending rar-${rarityKey}`}`), beat(delta));
-    // Acima da dobra: banner → Rank + Score + HP + título → desfecho curto → pista → botões.
+    const stage = el('div', 'stage slim', null, visual(d.ending.image, `slim ${isDeath ? 'bd-death' : `bd-ending rar-${rarityKey}`}`), el('div', 'stage-fx'), beat(delta));
+    // Acima da dobra: banner → Rank + título → Score/sinal vital → desfecho curto → pista → botões.
     const art = el('article', `ending enter ${isDeath ? 'is-death' : 'is-final'}`, null,
       stage,
-      el('p', 'scene-tag', isDeath ? T.deathTag : T.finalTag), head,
-      scoreValue ? el('p', 'score-line', null, el('span', null, T.score), scoreValue,
-        el('span', null, `${story.vitals.hp.label} ${d.vitals.hp}/${d.vitals.maxHp}`)) : null,
+      el('p', 'scene-tag', isDeath ? T.deathTag : T.finalTag), head, stats,
       renderFormattedText(el('p', 'ending-text'), d.ending.summary),
       hint ? el('p', 'replay-hint', hint) : null,
       el('div', 'actions', null, button('btn primary', T.retry, start), shareBtn), status,
@@ -441,7 +557,7 @@ async function initGame(root) {
       ad.setAttribute('aria-hidden', 'true');
       art.append(ad);
     }
-    show(art);
+    show(art); // show() zera a rolagem antes e depois: a tela final abre no topo exato (banner + Rank)
     if (scoreValue) countUp(scoreValue, scoreFrom, d.score, 700, fmtNum);
     if (isDeath) flash('fx-death', 900);
   }
@@ -449,15 +565,19 @@ async function initGame(root) {
   try {
     story = await loadJSON(root.dataset.story);
     setLang(pageLang());
-    document.documentElement.style.setProperty('--accent', story.accentColor);
+    const theme = themeOf(story);
+    document.body.dataset.theme = theme;
+    prefix = T.themePrefix?.[theme] || T.system;
     document.getElementById('cover')?.replaceWith(visual(story.cover, 'cover act-1'));
     renderCollection(document.getElementById('collection'), story, getUnlocked(story.id));
     paintSound();
+    soundBtn.hidden = false;
     soundBtn.addEventListener('click', () => {
       setSound(!isSoundOn());
       paintSound();
       feedback('click');
     });
+    syncTopbar();
     window.addEventListener('resize', syncTopbar);
     startBtn.disabled = false;
     startBtn.addEventListener('click', start);

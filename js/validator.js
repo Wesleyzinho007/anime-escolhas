@@ -1,5 +1,6 @@
 // validator.js — auditor embutido, ativado com ?validate=1 na URL.
 // Checa: startScene, "next" quebrado, cenas órfãs, finais inalcançáveis, chaves de atributo e flags.
+import { CONFIG } from './config.js';
 
 export function validateStory(story) {
   const errors = [];
@@ -10,6 +11,8 @@ export function validateStory(story) {
   const requiredFlags = [];
 
   if (!scenes[story.startScene]) errors.push(`startScene inexistente: "${story.startScene}"`);
+  // v3.0 (opcional): tema visual conhecido.
+  if (story.theme != null && !CONFIG.themes.includes(story.theme)) errors.push(`theme desconhecido: "${story.theme}" (use ${CONFIG.themes.join(', ')})`);
 
   // v2 (opcional): bloco vitals coerente.
   const vitals = story.vitals;
@@ -32,6 +35,7 @@ export function validateStory(story) {
       if (!choice.text && !choice.title) errors.push(`${where}: escolha sem "text" nem "title"`);
       if (choice.showWhenLocked && !choice.requires) errors.push(`${where}: "showWhenLocked" sem "requires"`);
       if (choice.isTimeoutFallback && choice.requires) errors.push(`${where}: "isTimeoutFallback" não pode ter "requires"`);
+      if (choice.risk != null && choice.risk !== 'high') errors.push(`${where}: "risk" aceita apenas "high"`);
       const keys = [...Object.keys(choice.effects || {}), ...Object.keys(choice.requires?.minAttr || {})];
       for (const key of keys) if (!attrKeys.includes(key)) errors.push(`${where}: atributo desconhecido "${key}"`);
       if (choice.vitals || choice.requires?.critical) {

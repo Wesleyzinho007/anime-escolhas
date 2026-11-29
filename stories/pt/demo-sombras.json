@@ -3,8 +3,9 @@
   "lang": "pt",
   "title": "Protocolo Sombra",
   "subtitle": "Uma noite. Um alvo. Nenhuma segunda chance.",
-  "cover": "../assets/images/demo-sombras-cover.webp",
+  "cover": "",
   "accentColor": "#e11d48",
+  "theme": "dossier",
   "attributes": {
     "estrategia": { "label": "Estratégia", "initial": 0 },
     "frieza": { "label": "Frieza", "initial": 0 },

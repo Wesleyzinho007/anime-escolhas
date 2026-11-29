@@ -8,7 +8,8 @@
       "synopsis": "Caçadores, fendas e um altar que pune qualquer som. Cinco atos com HP, mana e pactos que cobram em vida — seis finais para descobrir.",
       "page": "pt/altar-silencioso.html",
       "json": "stories/pt/altar-silencioso.json",
-      "accentColor": "#6366f1",
+      "accentColor": "#38bdf8",
+      "theme": "system",
       "estimatedTime": "~4 min",
       "cta": "Jogar agora →",
       "thumb": "assets/images/altar-cover.webp"
@@ -21,7 +22,8 @@
       "synopsis": "Hunters, rifts and an altar that punishes every sound. Five acts with HP, mana and pacts paid in life — six endings to discover.",
       "page": "en/silent-altar.html",
       "json": "stories/en/silent-altar.json",
-      "accentColor": "#6366f1",
+      "accentColor": "#38bdf8",
+      "theme": "system",
       "estimatedTime": "~4 min",
       "cta": "Play now →",
       "thumb": "assets/images/altar-cover.webp"
@@ -34,7 +36,8 @@
       "synopsis": "Infiltração tática sob a chuva de Kurogane. Quatro cenas, dois destinos — e cada escolha fica gravada.",
       "page": "pt/demo-sombras.html",
       "json": "stories/pt/demo-sombras.json",
-      "accentColor": "#e11d48",
+      "accentColor": "#cbd5e1",
+      "theme": "dossier",
       "estimatedTime": "~2 min",
       "cta": "Jogar agora →"
     },
@@ -46,7 +49,8 @@
       "synopsis": "A tactical infiltration under the Kurogane rain. Four scenes, two fates — and every choice is remembered.",
       "page": "en/demo-shadows.html",
       "json": "stories/en/demo-shadows.json",
-      "accentColor": "#e11d48",
+      "accentColor": "#cbd5e1",
+      "theme": "dossier",
       "estimatedTime": "~2 min",
       "cta": "Play now →"
     }

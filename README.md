@@ -81,10 +81,43 @@ Tudo abaixo é opcional; histórias antigas (só com `"text"`) continuam iguais.
 
 **Cena:** `"highTension": true` deixa o timer mais curto. `"timer": false` desliga o timer da cena.
 
-**Timer (só histórias com `vitals`):** `min(28, max(12, ceil(palavras / 2.2) + buffer))`. As palavras contam o texto da cena e as opções visíveis. O buffer é 6, ou 4 em `highTension`. O timer pausa com a aba oculta e fica vermelho com tique-taque nos últimos 5 s. Ao zerar, aplica `vitals.timeoutDamage` (padrão 15, sem mitigação) e segue pelo fallback. Se esse dano zerar o HP, vale a morte por colapso.
+**Timer (só histórias com `vitals`):** a fórmula mudou na v3.0 (veja abaixo). O timer pausa com a aba oculta e fica vermelho com radar nos últimos 5 s. Ao zerar, aplica `vitals.timeoutDamage` (padrão 15, sem mitigação) e segue pelo fallback. Se esse dano zerar o HP, vale a morte por colapso.
 
 **Texto:** `**trecho**` vira destaque, renderizado só com `split` + `createTextNode` + `span.textContent`.
 
 **Fontes:** Chakra Petch (600/700) e Inter ficam em `assets/fonts/`, sem CDN.
 
 **CSP:** a única liberação externa é o Cloudflare Web Analytics (`static.cloudflareinsights.com` em `script-src` e `cloudflareinsights.com` em `connect-src`). Para ativar, ligue o Web Analytics do projeto no painel do Cloudflare Pages; ele injeta o script automaticamente.
+
+## Motor v3.0: "Holographic Tactical HUD" (temas, holograma 3D, áudio v2)
+
+**Tema visual:** campo opcional `"theme"` no JSON da história. O `<body>` recebe `data-theme`, e todas as cores (bordas, glow, barras, botões, colchetes e o card 9:16) vêm da paleta do tema. Sem o campo, vale `system`.
+
+| `theme` | Acento | Acento 2 | Alerta | Secreto | Prefixo do HUD |
+|---|---|---|---|---|---|
+| `system` | `#38bdf8` | `#2563eb` | `#ff2a55` | `#fbbf24` | `[SISTEMA]` / `[SYSTEM]` |
+| `curse` | `#a855f7` | `#f43f5e` | `#ff1744` | `#e879f9` | `[DOMÍNIO]` / `[DOMAIN]` |
+| `shinobi` | `#f59e0b` | `#dc2626` | `#ef4444` | `#fde047` | `[MISSÃO]` / `[MISSION]` |
+| `dossier` | `#cbd5e1` | `#60a5fa` | `#ef4444` | `#f59e0b` | `[DOSSIÊ]` / `[DOSSIER]` |
+
+As paletas ficam em `css/main.css` (seção 1). O card lê as mesmas variáveis CSS, então existe uma única fonte de cores.
+
+**Escolha de risco:** `"risk": "high"` pinta a barra lateral do botão com a cor de alerta. Rotas liberadas por `requires` ficam douradas. Escolhas `showWhenLocked` aparecem em cinza tracejado, com cadeado e o motivo.
+
+**Timer v3:** conta só as palavras do corpo da cena (o texto dos botões não entra).
+- Cena normal: `clamp(ceil(palavras / 2.6) + 5, 13, 19)`.
+- Cena `highTension`: `clamp(ceil(palavras / 3.0) + 3, 10, 13)`.
+- Nos últimos 5 s o contador mostra décimos (`04.7s`) e o radar acelera nos últimos 2 s.
+
+**Morte:** em qualquer final `"type": "death"`, a tela final e o card mostram `SINAL PERDIDO · 0 HP`, mesmo numa morte instantânea. O score continua sendo calculado com o estado real.
+
+**Áudio v2 (`js/fx.js`):** `boot`, `click`, `unlock`, `damage`, `heartbeat`, `tick`/`tickHi`, `death` e `ending`, sintetizados com filtros e passando por um `DynamicsCompressor` na saída master, para não distorcer.
+
+**Interface:**
+- HUD com barras segmentadas e rastro de dano.
+- Pista de deltas abaixo do HUD, para os números nunca cobrirem os valores.
+- Janela de vidro chanfrada flutuando em 3D, com micro-tilt ao toque e colchetes de mira.
+- `.state-critical` com HP ≤ 30.
+- A tela final sempre abre no topo.
+- O cabeçalho da sessão mostra só logo, `← Catálogo` e o ícone de som.
+

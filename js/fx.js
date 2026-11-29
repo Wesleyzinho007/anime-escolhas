@@ -1,8 +1,12 @@
-// fx.js — feedback "jogo vivo": áudio procedural (Web Audio API, zero arquivos) + háptica.
+// fx.js v2 — áudio procedural cinematográfico (Web Audio API, zero arquivos) + háptica.
+// Cadeia: cada som → barramento master (ganho) → DynamicsCompressor → saída. O compressor segura
+// os picos quando sons se sobrepõem (dano + batimento + tique), então nada distorce nem "clipa".
 // O AudioContext só nasce no primeiro gesto do usuário (regra de autoplay dos celulares).
 import { CONFIG } from './config.js';
 
 let ctx = null;
+let bus = null;
+let noiseBuf = null;
 
 export function isSoundOn() {
   try { return localStorage.getItem(CONFIG.soundKey) !== 'off'; } catch { return true; }
@@ -22,96 +26,144 @@ function audio() {
   return ctx;
 }
 
+// Barramento master: ganho geral + compressor (criado uma única vez por contexto).
+function master(ac) {
+  if (bus) return bus;
+  const comp = ac.createDynamicsCompressor();
+  comp.threshold.value = -20;
+  comp.knee.value = 14;
+  comp.ratio.value = 8;
+  comp.attack.value = 0.002;
+  comp.release.value = 0.2;
+  bus = ac.createGain();
+  bus.gain.value = 0.75;
+  bus.connect(comp);
+  comp.connect(ac.destination);
+  return bus;
+}
+
 // Chamar dentro de um clique/toque para liberar o áudio no mobile.
 export function unlockAudio() {
   try { audio(); } catch { /* ignora */ }
 }
 
-// Oscilador com envelope curto (ataque rápido, decaimento exponencial) e low-pass opcional.
-function tone(ac, { type = 'sine', freq, freqEnd, start = 0, dur = 0.12, gain = 0.15, lowpass }) {
-  const t = ac.currentTime + start;
-  const osc = ac.createOscillator();
-  const amp = ac.createGain();
-  osc.type = type;
-  osc.frequency.setValueAtTime(freq, t);
-  if (freqEnd) osc.frequency.exponentialRampToValueAtTime(freqEnd, t + dur);
-  amp.gain.setValueAtTime(0.0001, t);
-  amp.gain.exponentialRampToValueAtTime(gain, t + 0.006);
-  amp.gain.exponentialRampToValueAtTime(0.0001, t + dur);
-  let node = osc;
-  if (lowpass) {
-    const filter = ac.createBiquadFilter();
-    filter.type = 'lowpass';
-    filter.frequency.value = lowpass;
-    osc.connect(filter);
-    node = filter;
-  }
-  node.connect(amp);
-  amp.connect(ac.destination);
-  osc.start(t);
-  osc.stop(t + dur + 0.03);
+// Filtro biquad opcional com varredura de frequência (f → f1).
+function filterNode(ac, t, spec) {
+  if (!spec) return null;
+  const f = ac.createBiquadFilter();
+  f.type = spec.type || 'lowpass';
+  f.Q.value = spec.q ?? 0.7;
+  f.frequency.setValueAtTime(spec.f, t);
+  if (spec.f1) f.frequency.exponentialRampToValueAtTime(spec.f1, t + (spec.dur || 0.1));
+  return f;
 }
 
-// Rajada curta de ruído filtrado (textura de "clique" e de impacto).
-function noise(ac, { dur = 0.03, gain = 0.2, lowpass = 3000 }) {
-  const length = Math.max(1, Math.floor(ac.sampleRate * dur));
-  const buffer = ac.createBuffer(1, length, ac.sampleRate);
-  const data = buffer.getChannelData(0);
-  for (let i = 0; i < length; i += 1) data[i] = (Math.random() * 2 - 1) * (1 - i / length);
-  const src = ac.createBufferSource();
-  const filter = ac.createBiquadFilter();
+// Envelope curto: ataque em "attack" s, decaimento exponencial até "dur".
+function envelope(ac, t, { gain, attack = 0.004, dur }) {
   const amp = ac.createGain();
-  src.buffer = buffer;
-  filter.type = 'lowpass';
-  filter.frequency.value = lowpass;
-  amp.gain.value = gain;
-  src.connect(filter);
-  filter.connect(amp);
-  amp.connect(ac.destination);
-  src.start();
+  amp.gain.setValueAtTime(0.0001, t);
+  amp.gain.exponentialRampToValueAtTime(gain, t + attack);
+  amp.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+  return amp;
+}
+
+// Oscilador com glide de altura (f → f1), filtro e envelope próprios.
+function tone(ac, { type = 'sine', f, f1, start = 0, dur = 0.12, gain = 0.1, attack, filter, detune = 0 }) {
+  const t = ac.currentTime + start;
+  const osc = ac.createOscillator();
+  osc.type = type;
+  osc.detune.value = detune;
+  osc.frequency.setValueAtTime(f, t);
+  if (f1) osc.frequency.exponentialRampToValueAtTime(f1, t + dur);
+  const amp = envelope(ac, t, { gain, attack, dur });
+  const flt = filterNode(ac, t, filter && { dur, ...filter });
+  if (flt) { osc.connect(flt); flt.connect(amp); } else osc.connect(amp);
+  amp.connect(master(ac));
+  osc.start(t);
+  osc.stop(t + dur + 0.05);
+}
+
+// Ruído branco reaproveitado (1 s gerado uma vez) passando por filtro + envelope.
+function noise(ac, { start = 0, dur = 0.05, gain = 0.1, attack = 0.002, filter = { type: 'lowpass', f: 3000 } }) {
+  if (!noiseBuf) {
+    noiseBuf = ac.createBuffer(1, ac.sampleRate, ac.sampleRate);
+    const data = noiseBuf.getChannelData(0);
+    for (let i = 0; i < data.length; i += 1) data[i] = Math.random() * 2 - 1;
+  }
+  const t = ac.currentTime + start;
+  const src = ac.createBufferSource();
+  src.buffer = noiseBuf;
+  const flt = filterNode(ac, t, { dur, ...filter });
+  const amp = envelope(ac, t, { gain, attack, dur });
+  src.connect(flt);
+  flt.connect(amp);
+  amp.connect(master(ac));
+  src.start(t);
+  src.stop(t + dur + 0.05);
 }
 
 const SOUNDS = {
+  // Abertura de cena: micro-varredura filtrada (painel holográfico ligando), 90 ms.
+  boot: (ac) => {
+    noise(ac, { dur: 0.09, gain: 0.07, filter: { type: 'bandpass', f: 380, f1: 3400, q: 7 } });
+    tone(ac, { type: 'triangle', f: 196, f1: 392, dur: 0.09, gain: 0.025, filter: { type: 'lowpass', f: 1400 } });
+  },
+  // Escolha: clique mecânico seco (pulso agudo curto + corpo grave abafado), 45 ms.
   click: (ac) => {
-    noise(ac, { dur: 0.025, gain: 0.22, lowpass: 3500 });
-    tone(ac, { type: 'square', freq: 1900, freqEnd: 900, dur: 0.035, gain: 0.04 });
+    noise(ac, { dur: 0.014, gain: 0.16, filter: { type: 'highpass', f: 2600, q: 0.8 } });
+    tone(ac, { type: 'sine', f: 150, f1: 82, dur: 0.045, gain: 0.22, filter: { type: 'lowpass', f: 420 } });
   },
+  // Rota secreta/desbloqueada: duas notas em quinta justa (Lá + Mi) com cauda cristalina, 280 ms.
   unlock: (ac) => {
-    tone(ac, { type: 'sine', freq: 880, dur: 0.16, gain: 0.14 });
-    tone(ac, { type: 'sine', freq: 1318.5, start: 0.09, dur: 0.26, gain: 0.12 });
+    tone(ac, { type: 'triangle', f: 440, dur: 0.28, gain: 0.07, filter: { type: 'lowpass', f: 3200 } });
+    tone(ac, { type: 'triangle', f: 659.25, start: 0.03, dur: 0.25, gain: 0.06, filter: { type: 'lowpass', f: 3600 } });
+    tone(ac, { type: 'sine', f: 1760, start: 0.03, dur: 0.18, gain: 0.018, detune: 6 });
+    tone(ac, { type: 'sine', f: 2637, start: 0.05, dur: 0.14, gain: 0.01 });
   },
-  // Impacto seco e grave ao perder HP.
+  // Perda de HP: impacto grave + ruído filtrado rápido (lâmina/choque), 220 ms.
   damage: (ac) => {
-    noise(ac, { dur: 0.09, gain: 0.3, lowpass: 900 });
-    tone(ac, { type: 'sawtooth', freq: 180, freqEnd: 70, dur: 0.18, gain: 0.12, lowpass: 600 });
+    tone(ac, { type: 'sine', f: 120, f1: 42, dur: 0.22, gain: 0.5, attack: 0.002, filter: { type: 'lowpass', f: 320 } });
+    noise(ac, { dur: 0.12, gain: 0.2, filter: { type: 'bandpass', f: 2400, f1: 420, q: 1.4 } });
+    noise(ac, { dur: 0.035, gain: 0.12, filter: { type: 'highpass', f: 4200 } });
   },
-  // Tique-taque discreto nos últimos 5 s do timer.
-  tick: (ac) => {
-    noise(ac, { dur: 0.012, gain: 0.12, lowpass: 5200 });
-    tone(ac, { type: 'square', freq: 2600, dur: 0.02, gain: 0.025 });
-  },
-  // Blip agudo e curto quando os pontos sobem.
-  score: (ac) => {
-    tone(ac, { type: 'sine', freq: 1568, dur: 0.07, gain: 0.06 });
-    tone(ac, { type: 'sine', freq: 2093, start: 0.05, dur: 0.09, gain: 0.05 });
-  },
-  // Pulso grave duplo e abafado ao entrar em estado crítico.
+  // Entrada no estado crítico: batida dupla cardíaca (lub-dub) em sub-grave 55 → 45 Hz.
   heartbeat: (ac) => {
-    tone(ac, { type: 'sine', freq: 62, freqEnd: 40, dur: 0.22, gain: 0.55, lowpass: 140 });
-    tone(ac, { type: 'sine', freq: 58, freqEnd: 38, start: 0.24, dur: 0.26, gain: 0.4, lowpass: 140 });
+    tone(ac, { type: 'sine', f: 55, f1: 45, dur: 0.18, gain: 0.7, attack: 0.008, filter: { type: 'lowpass', f: 140 } });
+    tone(ac, { type: 'sine', f: 52, f1: 44, start: 0.21, dur: 0.22, gain: 0.5, attack: 0.008, filter: { type: 'lowpass', f: 130 } });
   },
+  // Últimos 5 s: pulso seco de radar tático.
+  tick: (ac) => {
+    tone(ac, { type: 'sine', f: 1180, dur: 0.035, gain: 0.07, attack: 0.001, filter: { type: 'bandpass', f: 1180, q: 9 } });
+    noise(ac, { dur: 0.01, gain: 0.05, filter: { type: 'highpass', f: 5000 } });
+  },
+  // Últimos 2 s: o mesmo radar, levemente mais agudo.
+  tickHi: (ac) => {
+    tone(ac, { type: 'sine', f: 1480, dur: 0.032, gain: 0.08, attack: 0.001, filter: { type: 'bandpass', f: 1480, q: 9 } });
+    noise(ac, { dur: 0.01, gain: 0.06, filter: { type: 'highpass', f: 5200 } });
+  },
+  // PTS subindo: chilreio de dados discreto (sem "moedinha" de jogo casual).
+  score: (ac) => {
+    tone(ac, { type: 'sine', f: 980, f1: 1240, dur: 0.06, gain: 0.025, filter: { type: 'bandpass', f: 1100, q: 4 } });
+  },
+  // Rank F: queda grave dramática (95 → 28 Hz) + estática filtrada morrendo, 520 ms.
   death: (ac) => {
-    tone(ac, { type: 'sine', freq: 120, freqEnd: 36, dur: 0.75, gain: 0.5, lowpass: 220 });
-    noise(ac, { dur: 0.35, gain: 0.35, lowpass: 380 });
+    tone(ac, { type: 'sawtooth', f: 95, f1: 28, dur: 0.52, gain: 0.32, attack: 0.004, filter: { type: 'lowpass', f: 380, f1: 90 } });
+    tone(ac, { type: 'sine', f: 70, f1: 24, dur: 0.52, gain: 0.4, filter: { type: 'lowpass', f: 160 } });
+    noise(ac, { dur: 0.5, gain: 0.14, filter: { type: 'lowpass', f: 1800, f1: 140 } });
   },
+  // Sobrevivência / Rank S: acorde sombrio em menor com quinta aberta (pads graves filtrados), 700 ms.
   ending: (ac) => {
-    [523.25, 659.25, 783.99, 1046.5].forEach((freq, i) => {
-      tone(ac, { type: 'triangle', freq, start: i * 0.06, dur: 1.2, gain: 0.08 });
-    });
+    const pad = { type: 'sawtooth', dur: 0.7, attack: 0.09, filter: { type: 'lowpass', f: 950, f1: 360 } };
+    tone(ac, { ...pad, f: 110, gain: 0.07 }); // Lá2
+    tone(ac, { ...pad, f: 164.81, gain: 0.055, detune: -5 }); // Mi3 (quinta)
+    tone(ac, { ...pad, f: 220, gain: 0.045, detune: 5 }); // Lá3
+    tone(ac, { ...pad, f: 261.63, start: 0.06, gain: 0.035 }); // Dó4 (terça menor)
+    tone(ac, { type: 'sine', f: 55, dur: 0.7, gain: 0.22, attack: 0.05, filter: { type: 'lowpass', f: 120 } }); // sub
   }
 };
 
-const VIBRATION = { click: 15, unlock: 15, damage: 40, heartbeat: [30, 120, 30], death: [25, 35, 55] };
+// Vibração (quando o aparelho suporta): toque seco no clique, rajada no dano, longa na morte.
+const VIBRATION = { click: 12, unlock: 15, damage: [30, 40, 30], heartbeat: [30, 120, 30], death: [40, 60, 120] };
 
 export function play(name) {
   try {
@@ -122,6 +174,8 @@ export function play(name) {
 
 export function haptic(name) {
   try {
+    // Sem um toque real do usuário, o navegador bloqueia (e reclama no console): nem tenta.
+    if (navigator.userActivation && !navigator.userActivation.hasBeenActive) return;
     if (typeof navigator.vibrate === 'function' && VIBRATION[name]) navigator.vibrate(VIBRATION[name]);
   } catch { /* ignora */ }
 }

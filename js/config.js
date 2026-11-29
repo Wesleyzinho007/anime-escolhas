@@ -10,12 +10,14 @@ export const CONFIG = Object.freeze({
   storagePrefix: 'ase:endings:',
   langKey: 'ase:lang',
   soundKey: 'ase:sound',
-  rankColors: { S: '#facc15', A: '#22d3ee', B: '#34d399', C: '#94a3b8', F: '#f43f5e' },
+  // v3.0: temas visuais. O JSON da história escolhe com "theme"; o <body> recebe data-theme.
+  // As cores vivem no CSS (main.css) e o card 9:16 as lê de lá: uma única fonte de verdade.
+  themes: ['system', 'curse', 'shinobi', 'dossier'],
+  defaultTheme: 'system',
   cardWidth: 1080,
   cardHeight: 1920,
   cardFont: "'Chakra Petch', 'Inter', system-ui, sans-serif",
   barMin: 5, // escala mínima das barras de atributo (evita barras "cheias" com valores baixos)
-  rarityColors: { Comum: '#94a3b8', Raro: '#38bdf8', Secreto: '#f59e0b' },
   i18n: {
     pt: {
       loadError: 'Não foi possível carregar o conteúdo. Recarregue a página.',
@@ -51,6 +53,16 @@ export const CONFIG = Object.freeze({
       lockFlags: 'Requer uma escolha anterior',
       lockAttr: 'Requer',
       replayHint: 'Ainda há finais escondidos. Outra escolha abre outra porta.',
+      on: 'ligado',
+      off: 'desligado',
+      act: 'ATO',
+      live: 'LIVE',
+      critLink: 'CRÍTICO',
+      signalLost: 'SINAL PERDIDO',
+      finalScore: 'Score final',
+      vital: 'Sinal vital',
+      report: 'Relatório final',
+      themePrefix: { system: '[SISTEMA]', curse: '[DOMÍNIO]', shinobi: '[MISSÃO]', dossier: '[DOSSIÊ]' },
       rarity: { Comum: 'Comum', Raro: 'Raro', Secreto: 'Secreto' }
     },
     en: {
@@ -87,6 +99,16 @@ export const CONFIG = Object.freeze({
       lockFlags: 'Requires an earlier choice',
       lockAttr: 'Requires',
       replayHint: 'There are still hidden endings. Another choice opens another door.',
+      on: 'on',
+      off: 'off',
+      act: 'ACT',
+      live: 'LIVE',
+      critLink: 'CRITICAL',
+      signalLost: 'SIGNAL LOST',
+      finalScore: 'Final score',
+      vital: 'Vital sign',
+      report: 'Final report',
+      themePrefix: { system: '[SYSTEM]', curse: '[DOMAIN]', shinobi: '[MISSION]', dossier: '[DOSSIER]' },
       rarity: { Comum: 'Common', Raro: 'Rare', Secreto: 'Secret' }
     }
   }
