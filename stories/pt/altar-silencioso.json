@@ -138,7 +138,7 @@
     },
     "c5": {
       "tag": "ATO V • A VOZ SEM SOM",
-      "image": "",
+      "image": "../assets/images/altar-despertar.webp",
       "text": "O Guardião ergue a lâmina para o golpe final, e o tempo parece parar. Uma voz sem som se forma dentro da sua cabeça, letra por letra, como se alguém escrevesse direto na sua memória: QUEM ESTÁ À BEIRA DO FIM PODE FICAR COM O QUE RESTA DELE.",
       "choices": [
         {
@@ -216,7 +216,7 @@
       "rarity": "Secreto",
       "title": "A Voz do Silêncio",
       "archetype": "Herdeiro do Altar",
-      "image": "",
+      "image": "../assets/images/altar-despertar.webp",
       "summary": "No limite da morte, você aceitou o que o altar oferecia. Seu corpo se refez, sua mana transbordou, e agora existe uma voz sem som que só você consegue ouvir."
     }
   },

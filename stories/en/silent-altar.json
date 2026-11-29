@@ -138,7 +138,7 @@
     },
     "c5": {
       "tag": "ACT V • THE SOUNDLESS VOICE",
-      "image": "",
+      "image": "../assets/images/altar-despertar.webp",
       "text": "The Guardian raises its blade for the final strike, and time seems to stop. A soundless voice forms inside your head, letter by letter, as if someone were writing straight into your memory: THOSE AT THE EDGE OF THE END MAY KEEP WHAT IS LEFT OF IT.",
       "choices": [
         {
@@ -216,7 +216,7 @@
       "rarity": "Secreto",
       "title": "The Voice of Silence",
       "archetype": "Heir of the Altar",
-      "image": "",
+      "image": "../assets/images/altar-despertar.webp",
       "summary": "At the edge of death, you accepted what the altar offered. Your body rebuilt itself, your mana overflowed, and now there is a soundless voice only you can hear."
     }
   },
