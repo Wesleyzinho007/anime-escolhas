@@ -2,8 +2,8 @@
 // A URL pública é usada no card 9:16 e deve apontar para o domínio .pages.dev real.
 
 export const CONFIG = Object.freeze({
-  siteName: 'Shadow Protocol',
-  siteUrl: 'https://anime-sim-engine.pages.dev',
+  siteName: 'Anime Escolhas',
+  siteUrl: 'https://anime-escolhas.pages.dev',
   storagePrefix: 'ase:endings:',
   cardWidth: 1080,
   cardHeight: 1920,

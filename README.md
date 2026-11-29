@@ -1,4 +1,4 @@
-# Shadow Protocol — motor estático de histórias interativas (PT/EN)
+# Anime Escolhas — motor estático de histórias interativas (PT/EN)
 
 HTML5 + CSS3 + JavaScript puro (ES Modules). Zero dependências, zero build.
 As histórias são arquivos JSON em `stories/` e o motor (`js/`) só lê esses dados.
@@ -25,7 +25,7 @@ python -m json.tool stories/pt/demo-sombras.json > /dev/null  # repita para cada
 ## Deploy (Cloudflare Pages)
 
 ```bash
-npx wrangler pages deploy . --project-name anime-sim-engine --branch main
+npx wrangler pages deploy . --project-name anime-escolhas --branch main
 ```
 
 ## Nova história
