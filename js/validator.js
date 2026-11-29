@@ -25,9 +25,13 @@ export function validateStory(story) {
   for (const [id, scene] of Object.entries(scenes)) {
     const choices = scene.choices || [];
     if (!choices.length) errors.push(`Cena "${id}" sem escolhas (beco sem saída)`);
+    if (choices.filter((c) => c.isTimeoutFallback).length > 1) errors.push(`Cena "${id}": mais de uma escolha com "isTimeoutFallback"`);
     choices.forEach((choice, i) => {
       const where = `${id}.choices[${i}]`;
       if (!scenes[choice.next] && !endings[choice.next]) errors.push(`${where}: "next" inexistente "${choice.next}"`);
+      if (!choice.text && !choice.title) errors.push(`${where}: escolha sem "text" nem "title"`);
+      if (choice.showWhenLocked && !choice.requires) errors.push(`${where}: "showWhenLocked" sem "requires"`);
+      if (choice.isTimeoutFallback && choice.requires) errors.push(`${where}: "isTimeoutFallback" não pode ter "requires"`);
       const keys = [...Object.keys(choice.effects || {}), ...Object.keys(choice.requires?.minAttr || {})];
       for (const key of keys) if (!attrKeys.includes(key)) errors.push(`${where}: atributo desconhecido "${key}"`);
       if (choice.vitals || choice.requires?.critical) {

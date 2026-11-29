@@ -56,3 +56,35 @@ Cada escolha pode ter `"vitals": { "damage", "heal", "cost", "gain", "sacrificeM
 - **HP 0:** força o final `deathEnding` (precisa ser do tipo `death`).
 - **Limiar crítico:** HP ≤ `critical` libera escolhas com `requires.critical`.
 - **Score:** atributos×100 + HP×10 + recurso×5 + memórias×150 + rota desbloqueada 300 + passou pelo crítico 1000 + raridade (Raro 1500, Secreto 3000). Morte: cenas×100 + memórias×50.
+
+## Motor v2.5: Janela do Sistema, timer e escolhas em 2 camadas (opcional)
+
+Tudo abaixo é opcional; histórias antigas (só com `"text"`) continuam iguais.
+
+**Escolha:**
+
+```json
+{
+  "title": "Arrancar a passagem",
+  "subtitle": "Arrastar o ferido até o altar",
+  "badge": "Frieza",
+  "feedback": "Ele implora sem som. **A tigela se enche sozinha.**",
+  "isTimeoutFallback": true,
+  "showWhenLocked": false
+}
+```
+
+- `title` / `subtitle` / `badge`: botão em 2 camadas (verbo em caixa alta + detalhe + selo).
+- `feedback`: 1 linha de impacto mostrada como `[SISTEMA]` no topo da próxima tela.
+- `showWhenLocked` (exige `requires`): a escolha aparece trancada com 🔒 e o motivo, sem ser clicável.
+- `isTimeoutFallback` (no máximo 1 por cena, sem `requires`): escolha aplicada quando o tempo acaba.
+
+**Cena:** `"highTension": true` deixa o timer mais curto. `"timer": false` desliga o timer da cena.
+
+**Timer (só histórias com `vitals`):** `min(28, max(12, ceil(palavras / 2.2) + buffer))`. As palavras contam o texto da cena e as opções visíveis. O buffer é 6, ou 4 em `highTension`. O timer pausa com a aba oculta e fica vermelho com tique-taque nos últimos 5 s. Ao zerar, aplica `vitals.timeoutDamage` (padrão 15, sem mitigação) e segue pelo fallback. Se esse dano zerar o HP, vale a morte por colapso.
+
+**Texto:** `**trecho**` vira destaque, renderizado só com `split` + `createTextNode` + `span.textContent`.
+
+**Fontes:** Chakra Petch (600/700) e Inter ficam em `assets/fonts/`, sem CDN.
+
+**CSP:** a única liberação externa é o Cloudflare Web Analytics (`static.cloudflareinsights.com` em `script-src` e `cloudflareinsights.com` em `connect-src`). Para ativar, ligue o Web Analytics do projeto no painel do Cloudflare Pages; ele injeta o script automaticamente.

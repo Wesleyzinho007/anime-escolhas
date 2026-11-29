@@ -13,7 +13,7 @@ export const CONFIG = Object.freeze({
   rankColors: { S: '#facc15', A: '#22d3ee', B: '#34d399', C: '#94a3b8', F: '#f43f5e' },
   cardWidth: 1080,
   cardHeight: 1920,
-  cardFont: "'Rajdhani', 'Inter', system-ui, sans-serif",
+  cardFont: "'Chakra Petch', 'Inter', system-ui, sans-serif",
   barMin: 5, // escala mínima das barras de atributo (evita barras "cheias" com valores baixos)
   rarityColors: { Comum: '#94a3b8', Raro: '#38bdf8', Secreto: '#f59e0b' },
   i18n: {
@@ -42,6 +42,15 @@ export const CONFIG = Object.freeze({
       blocked: 'bloqueado',
       maxHp: 'máx',
       noResource: 'insuficiente',
+      system: '[SISTEMA]',
+      pts: 'PTS',
+      blockedShort: 'BLOQ',
+      timeout: 'TEMPO ESGOTADO · HESITAÇÃO',
+      timer: 'Tempo restante',
+      lockCritical: 'Requer Estado Crítico',
+      lockFlags: 'Requer uma escolha anterior',
+      lockAttr: 'Requer',
+      replayHint: 'Ainda há finais escondidos. Outra escolha abre outra porta.',
       rarity: { Comum: 'Comum', Raro: 'Raro', Secreto: 'Secreto' }
     },
     en: {
@@ -69,6 +78,15 @@ export const CONFIG = Object.freeze({
       blocked: 'blocked',
       maxHp: 'max',
       noResource: 'not enough',
+      system: '[SYSTEM]',
+      pts: 'PTS',
+      blockedShort: 'BLOCK',
+      timeout: 'TIME OUT · HESITATION',
+      timer: 'Time left',
+      lockCritical: 'Requires Critical State',
+      lockFlags: 'Requires an earlier choice',
+      lockAttr: 'Requires',
+      replayHint: 'There are still hidden endings. Another choice opens another door.',
       rarity: { Comum: 'Common', Raro: 'Rare', Secreto: 'Secret' }
     }
   }

@@ -5,6 +5,7 @@
   "subtitle": "A D-rank rift. A second door. No sound allowed.",
   "cover": "../assets/images/altar-cover.webp",
   "accentColor": "#6366f1",
+  "replayHint": "There is a sealed choice in Act V that only opens at the edge of death.",
   "attributes": {
     "estrategia": { "label": "Strategy", "initial": 0 },
     "frieza": { "label": "Coldness", "initial": 0 },
@@ -15,29 +16,40 @@
     "hp": { "label": "HP", "initial": 100, "max": 100, "critical": 30 },
     "resource": { "label": "Mana", "initial": 40, "max": 100 },
     "mitigation": { "attr": "estrategia", "factor": 6 },
-    "deathEnding": "morte_ultimo_folego"
+    "deathEnding": "morte_ultimo_folego",
+    "timeoutDamage": 15
   },
   "startScene": "c1",
   "scenes": {
     "c1": {
       "tag": "ACT I • D-RANK RIFT",
       "image": "../assets/images/altar-cover.webp",
-      "text": "The portal opened under the Greyport overpass at 11 p.m. Six hunters go in; you are the only E-rank, hired to carry the lanterns. The boss room was far too empty. Behind the broken throne, a second door breathes cold air, and someone carved a line into it: ONLY SILENCE CROSSES.",
+      "text": "The portal roars under the Greyport overpass and spits out air that smells of ozone. You, the only E-rank, hold the lanterns while the boss room shows up **far too empty**. Behind the broken throne, a door breathes frost: **ONLY SILENCE CROSSES**.",
       "choices": [
         {
-          "text": "Read the carvings around the door by lantern light",
+          "title": "Read the door",
+          "subtitle": "Decipher the carvings by lantern light",
+          "badge": "Strategy",
+          "feedback": "The grooves are still warm. Someone carved this **from the inside**.",
           "effects": { "estrategia": 1, "frieza": 1 },
           "setFlags": ["leu_inscricao"],
           "next": "c2"
         },
         {
-          "text": "Push ahead of everyone to open the first chest",
+          "title": "Open the chest",
+          "subtitle": "Push ahead and force the first one",
+          "badge": "High risk",
+          "feedback": "The lid bursts into stone splinters. **One of them sinks into your thigh.**",
           "effects": { "impulso": 2 },
           "vitals": { "damage": 30 },
           "next": "c2"
         },
         {
-          "text": "Stay beside Iara, the healer, and guard the rear",
+          "title": "Cover the healer",
+          "subtitle": "Stay with Iara at the rear",
+          "badge": "Loyalty",
+          "feedback": "Iara grips your wrist for a second. **She is shaking.**",
+          "isTimeoutFallback": true,
           "effects": { "lealdade": 2 },
           "setFlags": ["protegeu_iara"],
           "next": "c2"
@@ -47,30 +59,43 @@
     "c2": {
       "tag": "ACT II • HALL OF CANDLES",
       "image": "../assets/images/altar-trono.webp",
-      "text": "The door slams shut on its own. Hundreds of candles light at once, revealing stone statues with bells where their eyes should be. Captain Vasco shouts an order, a bell rings, and the nearest statue's blade cuts the air an inch from his face.",
+      "text": "The door slams behind you. Hundreds of candles flare at once and reveal statues with **bells where their eyes should be**. Captain Vasco shouts an order, a bell rings, and a stone blade **scrapes across his face**.",
       "choices": [
         {
-          "text": "Signal for silence with your hands, as the carving taught",
+          "title": "Signal for silence",
+          "subtitle": "Quiet the group with gestures alone",
+          "badge": "Strategy",
+          "feedback": "Six hunters freeze. **The bells stop humming.**",
           "requires": { "flags": ["leu_inscricao"] },
           "effects": { "estrategia": 2 },
           "setFlags": ["codigo_silencio"],
           "next": "c3"
         },
         {
-          "text": "Raise a mana shield over the group",
+          "title": "Mana shield",
+          "subtitle": "Cover the whole group",
+          "badge": "Loyalty",
+          "feedback": "The blue dome swallows the first strike. **Your mana burns in your veins.**",
           "effects": { "lealdade": 1 },
           "vitals": { "cost": 25 },
           "setFlags": ["escudo_grupo"],
           "next": "c3"
         },
         {
-          "text": "Sprint into the shadow of the pillars",
+          "title": "Run for the pillars",
+          "subtitle": "Vanish into the columns' shadow",
+          "badge": "Coldness",
+          "feedback": "A blade opens your shoulder on the way. **Iron and melted wax.**",
+          "isTimeoutFallback": true,
           "effects": { "frieza": 1 },
           "vitals": { "damage": 20 },
           "next": "c3"
         },
         {
-          "text": "Yell for everyone to run for the door",
+          "title": "Yell retreat",
+          "subtitle": "Order everyone to run for the door",
+          "badge": "Impulse",
+          "feedback": "Your voice echoes through the hall. **Every bell rings at once.**",
           "effects": { "impulso": 2 },
           "next": "morte_sino"
         }
@@ -79,23 +104,33 @@
     "c3": {
       "tag": "ACT III • THE ALTAR",
       "image": "../assets/images/altar-circulo.webp",
-      "text": "At the center of the hall stands an altar that no sound can reach, not even the echo of your steps. On the stone rest an empty bowl and another line: PASSAGE IS PAID IN LIFE. A wounded hunter groans on the floor, and the bells begin to hum.",
+      "text": "At the center of the hall, an altar swallows every sound, even your heartbeat. On the stone sit an empty bowl and an order: **PASSAGE IS PAID IN LIFE**. A wounded hunter groans on the floor, and the bells start humming again.",
       "choices": [
         {
-          "text": "Cut your own palm and offer your blood to the altar",
+          "title": "Blood pact",
+          "subtitle": "Cut your palm and feed the altar",
+          "badge": "-20 max HP",
+          "feedback": "The altar drinks. **Something in you never comes back**, but the mana overflows.",
           "effects": { "frieza": 1 },
           "vitals": { "sacrificeMax": 20, "gain": 40 },
           "setFlags": ["pacto_sangue"],
           "next": "c4"
         },
         {
-          "text": "Drag the wounded hunter to the altar to pay in your place",
+          "title": "Take the passage",
+          "subtitle": "Drag the wounded hunter to the altar",
+          "badge": "Coldness",
+          "feedback": "He begs without a sound. **The bowl fills by itself.**",
+          "isTimeoutFallback": true,
           "effects": { "frieza": 3 },
           "setFlags": ["oferenda_alheia"],
           "next": "c4"
         },
         {
-          "text": "Smash the bowl with your sword",
+          "title": "Smash the bowl",
+          "subtitle": "Break the altar with your sword",
+          "badge": "High risk",
+          "feedback": "The stone strikes back. **Your teeth rattle and your sight goes white.**",
           "effects": { "impulso": 2 },
           "vitals": { "damage": 45 },
           "next": "c4"
@@ -105,10 +140,14 @@
     "c4": {
       "tag": "ACT IV • THE VOICELESS GUARDIAN",
       "image": "../assets/images/altar-trono.webp",
-      "text": "The largest statue rises. It has no mouth, yet every step it takes makes the candles shiver. Vasco is already down, and Iara is cornered by the throne, gripping a cracked staff.",
+      "highTension": true,
+      "text": "**The largest statue rises.** It has no mouth, yet every step bends the candle flames. Vasco is already down, and Iara, cornered by the throne, raises a cracked staff **and looks at you**.",
       "choices": [
         {
-          "text": "Release the pact's mana into a containment seal",
+          "title": "Containment seal",
+          "subtitle": "Release the pact's mana",
+          "badge": "Pact",
+          "feedback": "Chains of light bind the Guardian. **The stone grinds, then gives.**",
           "requires": { "flags": ["pacto_sangue"] },
           "effects": { "estrategia": 2 },
           "vitals": { "cost": 60 },
@@ -116,20 +155,30 @@
           "next": "c5"
         },
         {
-          "text": "Pour all your mana into a chain of light",
+          "title": "Chain of light",
+          "subtitle": "Pour all your mana into one strike",
+          "badge": "Strategy",
+          "feedback": "The beam tears through the statue's chest. **Ozone and scorched stone.**",
           "effects": { "estrategia": 1 },
           "vitals": { "cost": 30 },
           "next": "c5"
         },
         {
-          "text": "Stand in front of Iara and take the blow",
+          "title": "Human shield",
+          "subtitle": "Step in front of Iara",
+          "badge": "Loyalty",
+          "feedback": "The blow was meant for her. **Your ribs snap like dry branches.**",
+          "isTimeoutFallback": true,
           "effects": { "lealdade": 2 },
           "vitals": { "damage": 35 },
           "setFlags": ["salvou_iara"],
           "next": "c5"
         },
         {
-          "text": "Strike the Guardian's head head-on",
+          "title": "Strike the head",
+          "subtitle": "Charge the Guardian head-on",
+          "badge": "High risk",
+          "feedback": "Your sword chips the stone. **The counterblow slams you into the wall.**",
           "effects": { "impulso": 2 },
           "vitals": { "damage": 55 },
           "next": "c5"
@@ -139,31 +188,46 @@
     "c5": {
       "tag": "ACT V • THE SOUNDLESS VOICE",
       "image": "../assets/images/altar-despertar.webp",
-      "text": "The Guardian raises its blade for the final strike, and time seems to stop. A soundless voice forms inside your head, letter by letter, as if someone were writing straight into your memory: THOSE AT THE EDGE OF THE END MAY KEEP WHAT IS LEFT OF IT.",
+      "highTension": true,
+      "text": "The Guardian's blade stops **a hand's width from your face**. Time freezes. Letter by letter, a soundless voice writes straight into your memory: **THOSE AT THE EDGE OF THE END MAY KEEP WHAT IS LEFT OF IT**.",
       "choices": [
         {
-          "text": "Accept the altar's offer while your heart still beats",
+          "title": "Accept the voice",
+          "subtitle": "Seal the pact at the edge of death",
+          "badge": "Secret",
+          "feedback": "Your heart stops and restarts **with a different rhythm**. The whole hall kneels.",
           "requires": { "critical": true },
+          "showWhenLocked": true,
           "effects": { "frieza": 1, "estrategia": 1 },
           "vitals": { "heal": 60, "gain": 60 },
           "setFlags": ["voz_do_altar"],
           "next": "fim_voz_silencio"
         },
         {
-          "text": "Lead the survivors silently through the tunnel behind the throne",
+          "title": "Silent retreat",
+          "subtitle": "Guide the survivors through the tunnel",
+          "badge": "Loyalty",
+          "feedback": "No footstep, no breath. **The bells never wake.**",
           "requires": { "flags": ["codigo_silencio"] },
           "effects": { "lealdade": 1, "estrategia": 1 },
           "vitals": { "cost": 20 },
           "next": "fim_retirada"
         },
         {
-          "text": "Face the Guardian with whatever you have left",
+          "title": "Final strike",
+          "subtitle": "Face the Guardian with what is left",
+          "badge": "High risk",
+          "feedback": "Stone against bone. **One of them breaks first.**",
           "effects": { "impulso": 1 },
           "vitals": { "damage": 40 },
           "next": "fim_sobrevivente"
         },
         {
-          "text": "Ignore the voice and escape alone through the rift",
+          "title": "Flee alone",
+          "subtitle": "Ignore the voice and run for the rift",
+          "badge": "Coldness",
+          "feedback": "You never look back. **The screams stop all at once.**",
+          "isTimeoutFallback": true,
           "effects": { "frieza": 2 },
           "next": "fim_sozinho"
         }
@@ -177,7 +241,7 @@
       "title": "The Last Bell",
       "archetype": "Voice Out of Turn",
       "image": "../assets/images/altar-trono.webp",
-      "summary": "Your shout woke every statue at once. The hall of candles learned your name, and the rift sealed with you still inside."
+      "summary": "Your shout wakes every statue at once. **The hall of candles learns your name**, and the rift seals with you still inside."
     },
     "morte_ultimo_folego": {
       "type": "death",
@@ -185,7 +249,7 @@
       "title": "Last Breath",
       "archetype": "Body at the Limit",
       "image": "../assets/images/altar-trono.webp",
-      "summary": "Your HP hit zero. You fought harder than any E-rank hunter should, but the altar does not accept debts."
+      "summary": "Your HP hits zero. You fought harder than any E-rank should, but **the altar does not accept debts**."
     },
     "fim_sobrevivente": {
       "type": "ending",
@@ -193,7 +257,7 @@
       "title": "Altar Survivor",
       "archetype": "Stubborn Blade",
       "image": "../assets/images/altar-circulo.webp",
-      "summary": "You staggered out of the rift with a broken sword and a broken body. Nobody believes what happened in there, but you are alive to tell it."
+      "summary": "You stagger out of the rift with a broken sword and a broken body. Nobody believes what happened in there, **but you are alive to tell it**."
     },
     "fim_sozinho": {
       "type": "ending",
@@ -201,7 +265,7 @@
       "title": "Lone Exit",
       "archetype": "Flagless Calculator",
       "image": "../assets/images/altar-circulo.webp",
-      "summary": "The rift closed behind you. You were the only one to walk out, and the hunters' association wants to know why."
+      "summary": "The rift closes behind you. **You are the only one who walks out**, and the hunters' association wants to know why."
     },
     "fim_retirada": {
       "type": "ending",
@@ -209,7 +273,7 @@
       "title": "Perfect Retreat",
       "archetype": "Commander of Silence",
       "image": "../assets/images/altar-circulo.webp",
-      "summary": "Without a single sound, you led the survivors through the tunnel to the surface. The E on your badge stopped meaning anything that night."
+      "summary": "Without a single sound, you lead the survivors to the surface. **The E on your badge stops meaning anything** that night."
     },
     "fim_voz_silencio": {
       "type": "ending",
@@ -217,7 +281,7 @@
       "title": "The Voice of Silence",
       "archetype": "Heir of the Altar",
       "image": "../assets/images/altar-despertar.webp",
-      "summary": "At the edge of death, you accepted what the altar offered. Your body rebuilt itself, your mana overflowed, and now there is a soundless voice only you can hear."
+      "summary": "At the edge of death, you accept what the altar offers. Your body rebuilds, your mana overflows, and now **there is a soundless voice only you can hear**."
     }
   },
   "flagInsights": [

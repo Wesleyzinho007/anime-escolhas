@@ -43,16 +43,47 @@ export const costOf = (choice) => num(choice.vitals?.cost);
 
 // Escolhas visíveis na cena atual. "gated" marca as rotas liberadas por requires (selo na UI);
 // "affordable" é false quando falta recurso (a escolha aparece, porém travada).
+// v2.5: escolha com "showWhenLocked" que NÃO atende requires aparece trancada (locked: true), nunca clicável.
 export function availableChoices(story, state) {
   const scene = story.scenes[state.scene];
   if (!scene) return [];
-  return (scene.choices || [])
-    .filter((choice) => meetsRequires(state, choice.requires, story))
-    .map((choice) => ({
-      choice,
-      gated: Boolean(choice.requires),
-      affordable: !state.vitals || costOf(choice) <= state.vitals.res
-    }));
+  const out = [];
+  for (const choice of scene.choices || []) {
+    if (meetsRequires(state, choice.requires, story)) {
+      out.push({ choice, gated: Boolean(choice.requires), affordable: !state.vitals || costOf(choice) <= state.vitals.res, locked: false });
+    } else if (choice.showWhenLocked) {
+      out.push({ choice, gated: false, affordable: false, locked: true });
+    }
+  }
+  return out;
+}
+
+// Escolhas que o jogador realmente pode clicar agora.
+export const playableChoices = (story, state) => availableChoices(story, state).filter((o) => !o.locked && o.affordable);
+
+// Texto visível de uma escolha (2 camadas: title + subtitle; ou "text" nas histórias antigas).
+export const choiceLabel = (choice) => [choice.title, choice.subtitle].filter(Boolean).join(' ') || choice.text || '';
+
+// Conta palavras ignorando os marcadores de destaque **...**.
+export function wordCount(str) {
+  return String(str || '').replace(/\*\*/g, ' ').split(/\s+/).filter(Boolean).length;
+}
+
+// Timer de tensão calibrado por palavra (só histórias com vitals). Devolve segundos ou null.
+// duração = min(28, max(12, ceil(palavras / 2.2) + buffer)); buffer 6 (ou 4 em "highTension").
+export function sceneTimer(story, state) {
+  if (!story.vitals || story.vitals.timer === false) return null;
+  const scene = story.scenes[state.scene];
+  if (!scene || scene.timer === false) return null;
+  const words = wordCount(scene.text) + availableChoices(story, state).reduce((n, o) => n + wordCount(choiceLabel(o.choice)), 0);
+  const buffer = scene.highTension ? 4 : 6;
+  return Math.min(28, Math.max(12, Math.ceil(words / 2.2) + buffer));
+}
+
+// Escolha aplicada quando o tempo esgota: a marcada "isTimeoutFallback" (se jogável) ou a primeira jogável.
+export function timeoutChoice(story, state) {
+  const playable = playableChoices(story, state);
+  return (playable.find((o) => o.choice.isTimeoutFallback) || playable[0] || {}).choice || null;
 }
 
 // Mitigação: cada ponto do atributo configurado bloqueia "factor" de dano, até 60% do golpe.
@@ -64,7 +95,7 @@ export function mitigate(story, attrs, damage) {
 }
 
 // Ordem fixa: paga o custo → ganho de recurso → sacrifício de HP máximo → cura → dano mitigado.
-function applyVitals(story, vitals, attrs, spec = {}) {
+function applyVitals(story, vitals, attrs, spec = {}, hesitation = 0) {
   if (!vitals) return { vitals: null, change: null };
   const v = { ...vitals };
   v.res = clamp(v.res - num(spec.cost) + num(spec.gain), 0, v.maxRes);
@@ -72,13 +103,15 @@ function applyVitals(story, vitals, attrs, spec = {}) {
   v.hp = clamp(v.hp + num(spec.heal), 0, v.maxHp);
   const hit = mitigate(story, attrs, num(spec.damage));
   v.hp = clamp(v.hp - hit.taken, 0, v.maxHp);
+  v.hp = clamp(v.hp - Math.max(0, num(hesitation)), 0, v.maxHp); // dano de hesitação (tempo esgotado): sem mitigação
   const change = { hp: v.hp - vitals.hp, res: v.res - vitals.res, maxHp: v.maxHp - vitals.maxHp, blocked: hit.blocked };
   return { vitals: v, change };
 }
 
 // Aplica efeitos, flags e vitals, e resolve a transição: outra cena ou um final.
 // "delta" descreve o que mudou (para micro-feedback na UI).
-export function applyChoice(story, state, choice) {
+// opts.timeout = true aplica o dano de hesitação (vitals.timeoutDamage, padrão 15).
+export function applyChoice(story, state, choice, opts = {}) {
   if (!meetsRequires(state, choice.requires, story)) throw new Error('Escolha bloqueada pelos requisitos');
   if (state.vitals && costOf(choice) > state.vitals.res) throw new Error('Recurso insuficiente');
   const attrs = { ...state.attrs };
@@ -89,7 +122,8 @@ export function applyChoice(story, state, choice) {
   }
   const newFlags = (choice.setFlags || []).filter((flag) => !state.flags.includes(flag));
   // A mitigação usa os atributos JÁ atualizados por esta escolha.
-  const vit = applyVitals(story, state.vitals, attrs, choice.vitals);
+  const hesitation = opts.timeout && state.vitals ? num(story.vitals.timeoutDamage ?? 15) : 0;
+  const vit = applyVitals(story, state.vitals, attrs, choice.vitals, hesitation);
   let next = choice.next;
   const base = {
     ...state,
@@ -103,7 +137,7 @@ export function applyChoice(story, state, choice) {
     base.vitals.wasCritical = state.vitals.wasCritical || isCritical(story, base);
     if (base.vitals.hp <= 0) next = story.vitals.deathEnding; // HP zerado força o final de morte
   }
-  const delta = { attrs: changed, flags: newFlags, vitals: vit.change };
+  const delta = { attrs: changed, flags: newFlags, vitals: vit.change, feedback: choice.feedback || '', timeout: Boolean(opts.timeout), hesitation };
   if (story.endings && story.endings[next]) return { state: { ...base, scene: null }, ending: next, delta };
   if (story.scenes[next]) return { state: { ...base, scene: next }, ending: null, delta };
   throw new Error(`"next" inexistente: ${next}`);
@@ -127,6 +161,14 @@ export function computeRank(ending, { usedRequires = false, priorDeaths = 0, dom
   return 'C';
 }
 
+// Score parcial durante a partida (só sobe): atributos, memórias, rota liberada e estado crítico.
+// O score final soma ainda HP, mana e bônus de raridade (computeScore).
+export function liveScore(state) {
+  if (!state.vitals) return null;
+  const attrs = Object.values(state.attrs).reduce((sum, v) => sum + Math.max(0, v), 0);
+  return attrs * 100 + state.flags.length * 150 + (state.usedRequires ? 300 : 0) + (state.vitals.wasCritical ? 1000 : 0);
+}
+
 // Score determinístico (só histórias com vitals). Morte vale apenas o caminho percorrido.
 export function computeScore(state, ending) {
   if (!state.vitals || !ending) return null;
@@ -134,8 +176,7 @@ export function computeScore(state, ending) {
   if (ending.type === 'death') return state.path.length * 100 + flags * 50;
   const attrs = Object.values(state.attrs).reduce((sum, v) => sum + Math.max(0, v), 0);
   const rarity = { Comum: 0, Raro: 1500, Secreto: 3000 }[ending.rarity] || 0;
-  return attrs * 100 + state.vitals.hp * 10 + state.vitals.res * 5 + flags * 150
-    + (state.usedRequires ? 300 : 0) + (state.vitals.wasCritical ? 1000 : 0) + rarity;
+  return liveScore(state) + state.vitals.hp * 10 + state.vitals.res * 5 + rarity;
 }
 
 // Atributo com maior valor; em empate vence o primeiro na ordem declarada no JSON.

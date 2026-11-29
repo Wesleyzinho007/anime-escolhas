@@ -80,6 +80,26 @@ const SOUNDS = {
     tone(ac, { type: 'sine', freq: 880, dur: 0.16, gain: 0.14 });
     tone(ac, { type: 'sine', freq: 1318.5, start: 0.09, dur: 0.26, gain: 0.12 });
   },
+  // Impacto seco e grave ao perder HP.
+  damage: (ac) => {
+    noise(ac, { dur: 0.09, gain: 0.3, lowpass: 900 });
+    tone(ac, { type: 'sawtooth', freq: 180, freqEnd: 70, dur: 0.18, gain: 0.12, lowpass: 600 });
+  },
+  // Tique-taque discreto nos últimos 5 s do timer.
+  tick: (ac) => {
+    noise(ac, { dur: 0.012, gain: 0.12, lowpass: 5200 });
+    tone(ac, { type: 'square', freq: 2600, dur: 0.02, gain: 0.025 });
+  },
+  // Blip agudo e curto quando os pontos sobem.
+  score: (ac) => {
+    tone(ac, { type: 'sine', freq: 1568, dur: 0.07, gain: 0.06 });
+    tone(ac, { type: 'sine', freq: 2093, start: 0.05, dur: 0.09, gain: 0.05 });
+  },
+  // Pulso grave duplo e abafado ao entrar em estado crítico.
+  heartbeat: (ac) => {
+    tone(ac, { type: 'sine', freq: 62, freqEnd: 40, dur: 0.22, gain: 0.55, lowpass: 140 });
+    tone(ac, { type: 'sine', freq: 58, freqEnd: 38, start: 0.24, dur: 0.26, gain: 0.4, lowpass: 140 });
+  },
   death: (ac) => {
     tone(ac, { type: 'sine', freq: 120, freqEnd: 36, dur: 0.75, gain: 0.5, lowpass: 220 });
     noise(ac, { dur: 0.35, gain: 0.35, lowpass: 380 });
@@ -91,7 +111,7 @@ const SOUNDS = {
   }
 };
 
-const VIBRATION = { click: 15, unlock: 15, death: [25, 35, 55] };
+const VIBRATION = { click: 15, unlock: 15, damage: 40, heartbeat: [30, 120, 30], death: [25, 35, 55] };
 
 export function play(name) {
   try {

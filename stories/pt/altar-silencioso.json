@@ -5,6 +5,7 @@
   "subtitle": "Uma fenda de grau D. Uma segunda porta. Nenhum som permitido.",
   "cover": "../assets/images/altar-cover.webp",
   "accentColor": "#6366f1",
+  "replayHint": "Há uma escolha selada no Ato V que só abre à beira da morte.",
   "attributes": {
     "estrategia": { "label": "Estratégia", "initial": 0 },
     "frieza": { "label": "Frieza", "initial": 0 },
@@ -15,29 +16,40 @@
     "hp": { "label": "HP", "initial": 100, "max": 100, "critical": 30 },
     "resource": { "label": "Mana", "initial": 40, "max": 100 },
     "mitigation": { "attr": "estrategia", "factor": 6 },
-    "deathEnding": "morte_ultimo_folego"
+    "deathEnding": "morte_ultimo_folego",
+    "timeoutDamage": 15
   },
   "startScene": "c1",
   "scenes": {
     "c1": {
       "tag": "ATO I • FENDA GRAU D",
       "image": "../assets/images/altar-cover.webp",
-      "text": "O portal se abriu sob o viaduto de Porto Cinza às 23h. Seis caçadores entram; você é o único de grau E, contratado para carregar as lanternas. A sala do chefe estava vazia demais. Atrás do trono quebrado, uma segunda porta solta um ar gelado, e alguém gravou nela uma frase: SÓ O SILÊNCIO ATRAVESSA.",
+      "text": "O portal ruge sob o viaduto de Porto Cinza e cospe ar com cheiro de ozônio. Você, o único grau E, segura as lanternas enquanto a sala do chefe aparece **vazia demais**. Atrás do trono quebrado, uma porta respira gelo: **SÓ O SILÊNCIO ATRAVESSA**.",
       "choices": [
         {
-          "text": "Ler as inscrições ao redor da porta com a lanterna",
+          "title": "Ler a porta",
+          "subtitle": "Decifrar as inscrições na lanterna",
+          "badge": "Estratégia",
+          "feedback": "Os sulcos ainda estão quentes. Alguém escreveu isso **por dentro**.",
           "effects": { "estrategia": 1, "frieza": 1 },
           "setFlags": ["leu_inscricao"],
           "next": "c2"
         },
         {
-          "text": "Passar na frente de todos para abrir o primeiro baú",
+          "title": "Abrir o baú",
+          "subtitle": "Passar na frente e arrombar o primeiro",
+          "badge": "Risco alto",
+          "feedback": "A tampa explode em farpas de pedra. **Uma delas entra na sua coxa.**",
           "effects": { "impulso": 2 },
           "vitals": { "damage": 30 },
           "next": "c2"
         },
         {
-          "text": "Ficar ao lado de Iara, a curandeira, e cobrir a retaguarda",
+          "title": "Cobrir a curandeira",
+          "subtitle": "Ficar com Iara na retaguarda",
+          "badge": "Lealdade",
+          "feedback": "Iara segura seu pulso por um segundo. **Ela está tremendo.**",
+          "isTimeoutFallback": true,
           "effects": { "lealdade": 2 },
           "setFlags": ["protegeu_iara"],
           "next": "c2"
@@ -47,30 +59,43 @@
     "c2": {
       "tag": "ATO II • SALA DAS VELAS",
       "image": "../assets/images/altar-trono.webp",
-      "text": "A porta se fecha sozinha. Centenas de velas acendem ao mesmo tempo e revelam estátuas de pedra com sinos no lugar dos olhos. O Capitão Vasco grita uma ordem, um sino toca, e a lâmina da estátua mais próxima corta o ar a centímetros do rosto dele.",
+      "text": "A porta bate atrás de vocês. Centenas de velas acendem de uma vez e revelam estátuas com **sinos no lugar dos olhos**. O Capitão Vasco grita uma ordem, um sino toca, e uma lâmina de pedra **raspa o rosto dele**.",
       "choices": [
         {
-          "text": "Pedir silêncio com gestos, como a inscrição ensinou",
+          "title": "Sinal de silêncio",
+          "subtitle": "Calar o grupo só com gestos",
+          "badge": "Estratégia",
+          "feedback": "Seis caçadores congelam. **Os sinos param de vibrar.**",
           "requires": { "flags": ["leu_inscricao"] },
           "effects": { "estrategia": 2 },
           "setFlags": ["codigo_silencio"],
           "next": "c3"
         },
         {
-          "text": "Erguer um escudo de mana sobre o grupo",
+          "title": "Escudo de mana",
+          "subtitle": "Cobrir o grupo inteiro",
+          "badge": "Lealdade",
+          "feedback": "A cúpula azul engole o primeiro golpe. **Sua mana arde nas veias.**",
           "effects": { "lealdade": 1 },
           "vitals": { "cost": 25 },
           "setFlags": ["escudo_grupo"],
           "next": "c3"
         },
         {
-          "text": "Correr para a sombra das colunas",
+          "title": "Correr para as colunas",
+          "subtitle": "Sumir na sombra das pilastras",
+          "badge": "Frieza",
+          "feedback": "Uma lâmina abre seu ombro no caminho. **Cheiro de ferro e cera derretida.**",
+          "isTimeoutFallback": true,
           "effects": { "frieza": 1 },
           "vitals": { "damage": 20 },
           "next": "c3"
         },
         {
-          "text": "Gritar para todos fugirem pela porta",
+          "title": "Gritar fuga",
+          "subtitle": "Mandar todos correrem para a porta",
+          "badge": "Impulso",
+          "feedback": "Sua voz ecoa pela sala. **Todos os sinos tocam juntos.**",
           "effects": { "impulso": 2 },
           "next": "morte_sino"
         }
@@ -79,23 +104,33 @@
     "c3": {
       "tag": "ATO III • O ALTAR",
       "image": "../assets/images/altar-circulo.webp",
-      "text": "No centro da sala existe um altar onde nenhum som chega, nem o eco dos seus passos. Sobre a pedra há uma tigela vazia e outra frase: A PASSAGEM SE PAGA EM VIDA. Um caçador ferido geme no chão, e os sinos começam a vibrar.",
+      "text": "No centro da sala, um altar engole todo som, até o do seu coração. Na pedra, uma tigela vazia e uma ordem: **A PASSAGEM SE PAGA EM VIDA**. Um caçador ferido geme no chão, e os sinos voltam a vibrar.",
       "choices": [
         {
-          "text": "Cortar a própria mão e oferecer seu sangue ao altar",
+          "title": "Pacto de sangue",
+          "subtitle": "Cortar a mão e alimentar o altar",
+          "badge": "-20 HP máx",
+          "feedback": "O altar bebe. **Algo em você não volta mais**, mas a mana transborda.",
           "effects": { "frieza": 1 },
           "vitals": { "sacrificeMax": 20, "gain": 40 },
           "setFlags": ["pacto_sangue"],
           "next": "c4"
         },
         {
-          "text": "Arrastar o caçador ferido até o altar para pagar no seu lugar",
+          "title": "Arrancar a passagem",
+          "subtitle": "Arrastar o ferido até o altar",
+          "badge": "Frieza",
+          "feedback": "Ele implora sem som. **A tigela se enche sozinha.**",
+          "isTimeoutFallback": true,
           "effects": { "frieza": 3 },
           "setFlags": ["oferenda_alheia"],
           "next": "c4"
         },
         {
-          "text": "Quebrar a tigela com um golpe de espada",
+          "title": "Quebrar a tigela",
+          "subtitle": "Destruir o altar com a espada",
+          "badge": "Risco alto",
+          "feedback": "A pedra devolve o golpe. **Seus dentes batem e a visão fica branca.**",
           "effects": { "impulso": 2 },
           "vitals": { "damage": 45 },
           "next": "c4"
@@ -105,10 +140,14 @@
     "c4": {
       "tag": "ATO IV • O GUARDIÃO SEM VOZ",
       "image": "../assets/images/altar-trono.webp",
-      "text": "A maior estátua se levanta. Ela não tem boca, mas cada passo seu faz as velas tremerem. Vasco já caiu, e Iara está encurralada perto do trono, segurando um cajado rachado.",
+      "highTension": true,
+      "text": "**A maior estátua se levanta.** Não tem boca, mas cada passo dela faz as velas se curvarem. Vasco já está no chão, e Iara, encurralada no trono, ergue um cajado rachado **e olha para você**.",
       "choices": [
         {
-          "text": "Liberar a mana do pacto num selo de contenção",
+          "title": "Selo de contenção",
+          "subtitle": "Liberar a mana do pacto",
+          "badge": "Pacto",
+          "feedback": "Correntes de luz prendem o Guardião. **A pedra range, mas cede.**",
           "requires": { "flags": ["pacto_sangue"] },
           "effects": { "estrategia": 2 },
           "vitals": { "cost": 60 },
@@ -116,20 +155,30 @@
           "next": "c5"
         },
         {
-          "text": "Lançar toda a mana numa corrente de luz",
+          "title": "Corrente de luz",
+          "subtitle": "Despejar toda a mana num golpe",
+          "badge": "Estratégia",
+          "feedback": "O feixe rasga o peito da estátua. **Cheiro de ozônio e pedra queimada.**",
           "effects": { "estrategia": 1 },
           "vitals": { "cost": 30 },
           "next": "c5"
         },
         {
-          "text": "Ficar na frente de Iara e aguentar o golpe",
+          "title": "Escudo humano",
+          "subtitle": "Entrar na frente de Iara",
+          "badge": "Lealdade",
+          "feedback": "O golpe era dela. **Suas costelas estalam como galhos secos.**",
+          "isTimeoutFallback": true,
           "effects": { "lealdade": 2 },
           "vitals": { "damage": 35 },
           "setFlags": ["salvou_iara"],
           "next": "c5"
         },
         {
-          "text": "Atacar a cabeça do Guardião de frente",
+          "title": "Atacar a cabeça",
+          "subtitle": "Investir de frente contra o Guardião",
+          "badge": "Risco alto",
+          "feedback": "Sua espada lasca a pedra. **O revide te arremessa contra a parede.**",
           "effects": { "impulso": 2 },
           "vitals": { "damage": 55 },
           "next": "c5"
@@ -139,31 +188,46 @@
     "c5": {
       "tag": "ATO V • A VOZ SEM SOM",
       "image": "../assets/images/altar-despertar.webp",
-      "text": "O Guardião ergue a lâmina para o golpe final, e o tempo parece parar. Uma voz sem som se forma dentro da sua cabeça, letra por letra, como se alguém escrevesse direto na sua memória: QUEM ESTÁ À BEIRA DO FIM PODE FICAR COM O QUE RESTA DELE.",
+      "highTension": true,
+      "text": "A lâmina do Guardião para **a um palmo do seu rosto**. O tempo congela. Letra por letra, uma voz sem som escreve direto na sua memória: **QUEM ESTÁ À BEIRA DO FIM PODE FICAR COM O QUE RESTA DELE**.",
       "choices": [
         {
-          "text": "Aceitar a oferta do altar enquanto seu coração ainda bate",
+          "title": "Aceitar a voz",
+          "subtitle": "Fechar o pacto à beira da morte",
+          "badge": "Secreto",
+          "feedback": "Seu coração para e volta **com outro ritmo**. A sala inteira se ajoelha.",
           "requires": { "critical": true },
+          "showWhenLocked": true,
           "effects": { "frieza": 1, "estrategia": 1 },
           "vitals": { "heal": 60, "gain": 60 },
           "setFlags": ["voz_do_altar"],
           "next": "fim_voz_silencio"
         },
         {
-          "text": "Guiar os sobreviventes em silêncio pelo túnel atrás do trono",
+          "title": "Retirada silenciosa",
+          "subtitle": "Guiar os sobreviventes pelo túnel",
+          "badge": "Lealdade",
+          "feedback": "Nenhum passo, nenhum fôlego. **Os sinos nunca acordam.**",
           "requires": { "flags": ["codigo_silencio"] },
           "effects": { "lealdade": 1, "estrategia": 1 },
           "vitals": { "cost": 20 },
           "next": "fim_retirada"
         },
         {
-          "text": "Enfrentar o Guardião com o que sobrou",
+          "title": "Último golpe",
+          "subtitle": "Enfrentar o Guardião com o que sobrou",
+          "badge": "Risco alto",
+          "feedback": "Pedra contra osso. **Um dos dois quebra primeiro.**",
           "effects": { "impulso": 1 },
           "vitals": { "damage": 40 },
           "next": "fim_sobrevivente"
         },
         {
-          "text": "Ignorar a voz e fugir sozinho pela fenda",
+          "title": "Fugir sozinho",
+          "subtitle": "Ignorar a voz e correr para a fenda",
+          "badge": "Frieza",
+          "feedback": "Você não olha para trás. **Os gritos param de repente.**",
+          "isTimeoutFallback": true,
           "effects": { "frieza": 2 },
           "next": "fim_sozinho"
         }
@@ -177,7 +241,7 @@
       "title": "O Último Sino",
       "archetype": "Voz Fora de Hora",
       "image": "../assets/images/altar-trono.webp",
-      "summary": "Seu grito acordou todas as estátuas ao mesmo tempo. A sala das velas aprendeu o seu nome, e a fenda se fechou com você do lado de dentro."
+      "summary": "Seu grito acorda todas as estátuas ao mesmo tempo. **A sala das velas aprende o seu nome**, e a fenda se fecha com você do lado de dentro."
     },
     "morte_ultimo_folego": {
       "type": "death",
@@ -185,7 +249,7 @@
       "title": "Último Fôlego",
       "archetype": "Corpo no Limite",
       "image": "../assets/images/altar-trono.webp",
-      "summary": "Seu HP chegou a zero. Você lutou mais do que um caçador de grau E deveria, mas o altar não aceita dívidas."
+      "summary": "Seu HP chega a zero. Você lutou mais do que qualquer grau E deveria, mas **o altar não aceita dívidas**."
     },
     "fim_sobrevivente": {
       "type": "ending",
@@ -193,7 +257,7 @@
       "title": "Sobrevivente do Altar",
       "archetype": "Lâmina Teimosa",
       "image": "../assets/images/altar-circulo.webp",
-      "summary": "Você saiu da fenda cambaleando, com a espada quebrada e o corpo em pedaços. Ninguém acredita no que aconteceu lá dentro, mas você está vivo para contar."
+      "summary": "Você sai da fenda cambaleando, espada partida e corpo em pedaços. Ninguém acredita no que aconteceu lá dentro, **mas você está vivo para contar**."
     },
     "fim_sozinho": {
       "type": "ending",
@@ -201,7 +265,7 @@
       "title": "Saída Solitária",
       "archetype": "Calculista Sem Bandeira",
       "image": "../assets/images/altar-circulo.webp",
-      "summary": "A fenda se fechou às suas costas. Você foi o único a sair, e a associação de caçadores quer saber por quê."
+      "summary": "A fenda se fecha às suas costas. **Você é o único que sai**, e a associação de caçadores quer saber por quê."
     },
     "fim_retirada": {
       "type": "ending",
@@ -209,7 +273,7 @@
       "title": "Retirada Perfeita",
       "archetype": "Comandante do Silêncio",
       "image": "../assets/images/altar-circulo.webp",
-      "summary": "Sem um único som, você levou os sobreviventes pelo túnel até a superfície. O grau E no seu crachá deixou de fazer sentido naquela noite."
+      "summary": "Sem um único som, você leva os sobreviventes até a superfície. **O grau E no seu crachá deixa de fazer sentido** naquela noite."
     },
     "fim_voz_silencio": {
       "type": "ending",
@@ -217,7 +281,7 @@
       "title": "A Voz do Silêncio",
       "archetype": "Herdeiro do Altar",
       "image": "../assets/images/altar-despertar.webp",
-      "summary": "No limite da morte, você aceitou o que o altar oferecia. Seu corpo se refez, sua mana transbordou, e agora existe uma voz sem som que só você consegue ouvir."
+      "summary": "À beira da morte, você aceita o que o altar oferece. O corpo se refaz, a mana transborda, e agora **existe uma voz sem som que só você escuta**."
     }
   },
   "flagInsights": [

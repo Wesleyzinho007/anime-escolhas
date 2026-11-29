@@ -33,7 +33,7 @@ export async function drawCard(story, diag, T) {
   canvas.width = W;
   canvas.height = H;
   const ctx = canvas.getContext('2d');
-  try { await document.fonts.ready; } catch { /* usa fonte do sistema */ }
+  try { await document.fonts.load(`700 40px "Chakra Petch"`); await document.fonts.ready; } catch { /* usa fonte do sistema */ }
 
   const accent = story.accentColor || '#e11d48';
   const bg = ctx.createLinearGradient(0, 0, 0, H);
