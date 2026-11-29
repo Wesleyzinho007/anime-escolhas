@@ -111,8 +111,16 @@ export function applyChoice(story, state, choice) {
 
 // Patente tática determinística da partida (S/A/B/C/F).
 // priorDeaths = mortes anteriores nesta sessão do navegador (vem do storage, não do DOM).
-export function computeRank(ending, { usedRequires = false, priorDeaths = 0, dominantValue = 0 } = {}) {
+// Com vitals: S é exclusivo do final Secreto sem mortes; B exige sobrevivência sólida (HP ≥ 40).
+// Sem vitals (demos antigas): regra original, intacta.
+export const SOLID_HP = 40;
+export function computeRank(ending, { usedRequires = false, priorDeaths = 0, dominantValue = 0, vitals = null } = {}) {
   if (!ending || ending.type === 'death') return 'F';
+  if (vitals) {
+    if (ending.rarity === 'Secreto') return priorDeaths === 0 ? 'S' : 'A';
+    if (ending.rarity === 'Raro') return 'A';
+    return vitals.hp >= SOLID_HP ? 'B' : 'C';
+  }
   if (ending.rarity === 'Secreto' || (usedRequires && priorDeaths === 0)) return 'S';
   if (ending.rarity === 'Raro' || usedRequires) return 'A';
   if (ending.rarity === 'Comum' && dominantValue >= 2) return 'B';
@@ -155,7 +163,8 @@ export function diagnose(story, state, endingId, priorDeaths = 0) {
   const rank = computeRank(ending, {
     usedRequires: state.usedRequires,
     priorDeaths,
-    dominantValue: state.attrs[dominant] ?? 0
+    dominantValue: state.attrs[dominant] ?? 0,
+    vitals: state.vitals
   });
   const score = computeScore(state, ending);
   return { endingId, ending, dominant, profile, insights, attrs, rank, score, vitals: state.vitals };
