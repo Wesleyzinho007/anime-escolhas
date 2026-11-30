@@ -18,7 +18,8 @@ export function createState(story) {
     res: num(v.resource?.initial), maxRes: num(v.resource?.max),
     wasCritical: false
   } : null;
-  return { scene: story.startScene, attrs, flags: [], path: [], usedRequires: false, vitals };
+  // v3.1: multiplicador de risco (só com vitals). Começa em ×1.0 e sobe com escolhas de risco/pacto.
+  return { scene: story.startScene, attrs, flags: [], path: [], usedRequires: false, vitals, mult: vitals ? 1 : null };
 }
 
 // Limiar crítico: HP vivo e igual ou abaixo de vitals.hp.critical.
@@ -114,6 +115,19 @@ function applyVitals(story, vitals, attrs, spec = {}, hesitation = 0) {
   return { vitals: v, change };
 }
 
+// Multiplicador de risco v3.1: quanto cada escolha soma ao multiplicador da partida.
+//   risco alto ("risk": "high") +0.2 · pacto (sacrifica HP máximo) +0.3 · rota do limiar crítico +0.3.
+// Teto ×2.0. Escolha feita por tempo esgotado não soma nada (hesitar não é coragem).
+export const MULT = Object.freeze({ risk: 0.2, pact: 0.3, critical: 0.3, max: 2, clean: 0.25, deathKeep: 0.4 });
+export function riskBonus(choice) {
+  let bonus = 0;
+  if (choice.risk === 'high') bonus += MULT.risk;
+  if (num(choice.vitals?.sacrificeMax) > 0) bonus += MULT.pact;
+  if (choice.requires?.critical) bonus += MULT.critical;
+  return bonus;
+}
+const round2 = (v) => Math.round(v * 100) / 100;
+
 // Aplica efeitos, flags e vitals, e resolve a transição: outra cena ou um final.
 // "delta" descreve o que mudou (para micro-feedback na UI).
 // opts.timeout = true aplica o dano de hesitação (vitals.timeoutDamage, padrão 15).
@@ -139,11 +153,13 @@ export function applyChoice(story, state, choice, opts = {}) {
     usedRequires: state.usedRequires || Boolean(choice.requires),
     vitals: vit.vitals
   };
+  const multGain = state.vitals && !opts.timeout ? riskBonus(choice) : 0;
+  if (state.vitals) base.mult = round2(Math.min(MULT.max, num(state.mult || 1) + multGain));
   if (base.vitals) {
     base.vitals.wasCritical = state.vitals.wasCritical || isCritical(story, base);
     if (base.vitals.hp <= 0) next = story.vitals.deathEnding; // HP zerado força o final de morte
   }
-  const delta = { attrs: changed, flags: newFlags, vitals: vit.change, feedback: choice.feedback || '', timeout: Boolean(opts.timeout), hesitation };
+  const delta = { attrs: changed, flags: newFlags, vitals: vit.change, feedback: choice.feedback || '', timeout: Boolean(opts.timeout), hesitation, mult: base.vitals ? round2(base.mult - num(state.mult || 1)) : 0 };
   if (story.endings && story.endings[next]) return { state: { ...base, scene: null }, ending: next, delta };
   if (story.scenes[next]) return { state: { ...base, scene: next }, ending: null, delta };
   throw new Error(`"next" inexistente: ${next}`);
@@ -175,14 +191,26 @@ export function liveScore(state) {
   return attrs * 100 + state.flags.length * 150 + (state.usedRequires ? 300 : 0) + (state.vitals.wasCritical ? 1000 : 0);
 }
 
-// Score determinístico (só histórias com vitals). Morte vale apenas o caminho percorrido.
-export function computeScore(state, ending) {
+// Score determinístico v3.1 (só histórias com vitals).
+//   rawScore   = vitória: PTS da partida + HP×10 + Mana×5 + bônus de raridade;
+//                morte: os PTS que o HUD mostrava no momento da morte.
+//   finalScore = vitória: rawScore × (multiplicador de risco + 0.25 se não houve mortes na sessão);
+//                morte: rawScore × 0.4 (penalidade de morte; o multiplicador não vale).
+// Assim, no mesmo caminho, a run limpa (Rank S) sempre supera a com mortes prévias (Rank A).
+export function scoreBreakdown(state, ending, priorDeaths = 0) {
   if (!state.vitals || !ending) return null;
-  const flags = state.flags.length;
-  if (ending.type === 'death') return state.path.length * 100 + flags * 50;
-  const attrs = Object.values(state.attrs).reduce((sum, v) => sum + Math.max(0, v), 0);
+  const multiplier = num(state.mult || 1);
+  if (ending.type === 'death') {
+    const rawScore = liveScore(state);
+    return { rawScore, multiplier, cleanBonus: 0, penalty: true, finalScore: Math.round(rawScore * MULT.deathKeep) };
+  }
   const rarity = { Comum: 0, Raro: 1500, Secreto: 3000 }[ending.rarity] || 0;
-  return liveScore(state) + state.vitals.hp * 10 + state.vitals.res * 5 + rarity;
+  const rawScore = liveScore(state) + state.vitals.hp * 10 + state.vitals.res * 5 + rarity;
+  const cleanBonus = priorDeaths === 0 ? MULT.clean : 0;
+  return { rawScore, multiplier, cleanBonus, penalty: false, finalScore: Math.round(rawScore * (multiplier + cleanBonus)) };
+}
+export function computeScore(state, ending, priorDeaths = 0) {
+  return scoreBreakdown(state, ending, priorDeaths)?.finalScore ?? null;
 }
 
 // Atributo com maior valor; em empate vence o primeiro na ordem declarada no JSON.
@@ -213,10 +241,15 @@ export function diagnose(story, state, endingId, priorDeaths = 0) {
     dominantValue: state.attrs[dominant] ?? 0,
     vitals: state.vitals
   });
-  const score = computeScore(state, ending);
+  const sb = scoreBreakdown(state, ending, priorDeaths);
+  const score = sb ? sb.finalScore : null;
   // Morte (instantânea ou por HP): o sinal vital zera na tela final e no card.
   // O score acima já foi calculado com o estado real, então o resultado continua determinístico.
   const signalLost = Boolean(state.vitals && ending?.type === 'death');
   const vitals = signalLost ? { ...state.vitals, hp: 0 } : state.vitals;
-  return { endingId, ending, dominant, profile, insights, attrs, rank, score, vitals, signalLost };
+  return {
+    endingId, ending, dominant, profile, insights, attrs, rank, vitals, signalLost, priorDeaths,
+    score, finalScore: score, rawScore: sb ? sb.rawScore : null,
+    multiplier: sb ? sb.multiplier : null, cleanBonus: sb ? sb.cleanBonus : 0, penalty: Boolean(sb?.penalty)
+  };
 }

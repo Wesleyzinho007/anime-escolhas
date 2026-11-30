@@ -25,7 +25,7 @@
     "c1": {
       "tag": "ATO I • FENDA GRAU D",
       "image": "../assets/images/altar-cover.webp",
-      "text": "O portal ruge sob o viaduto de Porto Cinza e cospe ar com cheiro de ozônio. Você, o único grau E, segura as lanternas enquanto a sala do chefe aparece **vazia demais**. Atrás do trono quebrado, uma porta respira gelo: **SÓ O SILÊNCIO ATRAVESSA**.",
+      "text": "O portal ruge sob o viaduto de Porto Cinza e cospe ar com cheiro de ozônio. Você, o único grau E, segura as lanternas enquanto a sala do chefe aparece **vazia demais**.\n\nAtrás do trono quebrado, uma porta respira gelo: **SÓ O SILÊNCIO ATRAVESSA**.",
       "choices": [
         {
           "title": "Ler a porta",
@@ -61,7 +61,7 @@
     "c2": {
       "tag": "ATO II • SALA DAS VELAS",
       "image": "../assets/images/altar-trono.webp",
-      "text": "A porta bate atrás de vocês. Centenas de velas acendem de uma vez e revelam estátuas com **sinos no lugar dos olhos**. O Capitão Vasco grita uma ordem, um sino toca, e uma lâmina de pedra **raspa o rosto dele**.",
+      "text": "A porta bate atrás de vocês. Centenas de velas acendem de uma vez e revelam estátuas com **sinos no lugar dos olhos**.\n\nO Capitão Vasco grita uma ordem, um sino toca, e uma lâmina de pedra **raspa o rosto dele**.",
       "choices": [
         {
           "title": "Sinal de silêncio",
@@ -106,7 +106,7 @@
     "c3": {
       "tag": "ATO III • O ALTAR",
       "image": "../assets/images/altar-circulo.webp",
-      "text": "No centro da sala, um altar engole todo som, até o do seu coração. Na pedra, uma tigela vazia e uma ordem: **A PASSAGEM SE PAGA EM VIDA**. Um caçador ferido geme no chão, e os sinos voltam a vibrar.",
+      "text": "No centro da sala, um altar engole todo som, até o do seu coração. Na pedra, uma tigela vazia e uma ordem: **A PASSAGEM SE PAGA EM VIDA**.\n\nUm caçador ferido geme no chão, e os sinos voltam a vibrar.",
       "choices": [
         {
           "title": "Pacto de sangue",
@@ -144,7 +144,7 @@
       "tag": "ATO IV • O GUARDIÃO SEM VOZ",
       "image": "../assets/images/altar-trono.webp",
       "highTension": true,
-      "text": "**A maior estátua se levanta.** Não tem boca, mas cada passo dela faz as velas se curvarem. Vasco já está no chão, e Iara, encurralada no trono, ergue um cajado rachado **e olha para você**.",
+      "text": "**A maior estátua se levanta.** Não tem boca, mas cada passo dela faz as velas se curvarem.\n\nVasco já está no chão, e Iara, encurralada no trono, ergue um cajado rachado **e olha para você**.",
       "choices": [
         {
           "title": "Selo de contenção",
@@ -193,7 +193,7 @@
       "tag": "ATO V • A VOZ SEM SOM",
       "image": "../assets/images/altar-despertar.webp",
       "highTension": true,
-      "text": "A lâmina do Guardião para **a um palmo do seu rosto**. O tempo congela. Letra por letra, uma voz sem som escreve direto na sua memória: **QUEM ESTÁ À BEIRA DO FIM PODE FICAR COM O QUE RESTA DELE**.",
+      "text": "A lâmina do Guardião para **a um palmo do seu rosto**. O tempo congela.\n\nLetra por letra, uma voz sem som escreve direto na sua memória: **QUEM ESTÁ À BEIRA DO FIM PODE FICAR COM O QUE RESTA DELE**.",
       "choices": [
         {
           "title": "Aceitar a voz",

@@ -121,3 +121,25 @@ As paletas ficam em `css/main.css` (seção 1). O card lê as mesmas variáveis 
 - A tela final sempre abre no topo.
 - O cabeçalho da sessão mostra só logo, `← Catálogo` e o ícone de som.
 
+
+## Motor v3.1: score com multiplicador, recorde e modo gravação
+
+**Texto em blocos:** uma linha em branco (`\n\n`) no `text` da cena vira um parágrafo separado. As palavras não mudam, então o timer continua igual.
+
+**Multiplicador de risco** (só histórias com `vitals`). Começa em `×1.0` e aparece colado ao PTS no HUD:
+- escolha `"risk": "high"`: `+0.2`;
+- pacto (`vitals.sacrificeMax > 0`): `+0.3`;
+- rota do limiar crítico (`requires.critical`): `+0.3`;
+- teto `×2.0`; escolha feita por tempo esgotado não soma.
+
+**Score final** (`scoreBreakdown` em `js/engine.js`):
+- vitória: `rawScore × (multiplicador + 0.25 se não houve mortes na sessão)`, onde `rawScore` = PTS + HP×10 + Mana×5 + bônus de raridade;
+- morte: `rawScore` = PTS do HUD no momento da morte, e `finalScore = rawScore × 0.4` (penalidade de morte).
+- No mesmo caminho, a run limpa (Rank S) sempre supera a run com morte prévia (Rank A).
+- Na tela final o odômetro sempre gira de 0 até o score final.
+
+**Recorde pessoal:** o melhor score de vitória fica no `localStorage` (`ase:best:<id da história>`). Ao superar o recorde, a tela final e o card mostram `★ NOVO RECORDE`.
+
+**Modo gravação:** com `?rec=1` na URL, cada toque acende um anel neon no ponto exato (para vídeos). Sem o parâmetro, nada muda.
+
+**Tela final:** linha explicando o Rank (S, A secreto com mortes, F), selo `✓ Todos os N finais descobertos` no lugar da dica de replay, botão `Copiar desafio` e nenhuma frase repetida na lista de decisões.

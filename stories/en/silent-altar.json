@@ -25,7 +25,7 @@
     "c1": {
       "tag": "ACT I • D-RANK RIFT",
       "image": "../assets/images/altar-cover.webp",
-      "text": "The portal roars under the Greyport overpass and spits out air that smells of ozone. You, the only E-rank, hold the lanterns while the boss room shows up **far too empty**. Behind the broken throne, a door breathes frost: **ONLY SILENCE CROSSES**.",
+      "text": "The portal roars under the Greyport overpass and spits out air that smells of ozone. You, the only E-rank, hold the lanterns while the boss room shows up **far too empty**.\n\nBehind the broken throne, a door breathes frost: **ONLY SILENCE CROSSES**.",
       "choices": [
         {
           "title": "Read the door",
@@ -61,7 +61,7 @@
     "c2": {
       "tag": "ACT II • HALL OF CANDLES",
       "image": "../assets/images/altar-trono.webp",
-      "text": "The door slams behind you. Hundreds of candles flare at once and reveal statues with **bells where their eyes should be**. Captain Vasco shouts an order, a bell rings, and a stone blade **scrapes across his face**.",
+      "text": "The door slams behind you. Hundreds of candles flare at once and reveal statues with **bells where their eyes should be**.\n\nCaptain Vasco shouts an order, a bell rings, and a stone blade **scrapes across his face**.",
       "choices": [
         {
           "title": "Signal for silence",
@@ -106,7 +106,7 @@
     "c3": {
       "tag": "ACT III • THE ALTAR",
       "image": "../assets/images/altar-circulo.webp",
-      "text": "At the center of the hall, an altar swallows every sound, even your heartbeat. On the stone sit an empty bowl and an order: **PASSAGE IS PAID IN LIFE**. A wounded hunter groans on the floor, and the bells start humming again.",
+      "text": "At the center of the hall, an altar swallows every sound, even your heartbeat. On the stone sit an empty bowl and an order: **PASSAGE IS PAID IN LIFE**.\n\nA wounded hunter groans on the floor, and the bells start humming again.",
       "choices": [
         {
           "title": "Blood pact",
@@ -144,7 +144,7 @@
       "tag": "ACT IV • THE VOICELESS GUARDIAN",
       "image": "../assets/images/altar-trono.webp",
       "highTension": true,
-      "text": "**The largest statue rises.** It has no mouth, yet every step bends the candle flames. Vasco is already down, and Iara, cornered by the throne, raises a cracked staff **and looks at you**.",
+      "text": "**The largest statue rises.** It has no mouth, yet every step bends the candle flames.\n\nVasco is already down, and Iara, cornered by the throne, raises a cracked staff **and looks at you**.",
       "choices": [
         {
           "title": "Containment seal",
@@ -193,7 +193,7 @@
       "tag": "ACT V • THE SOUNDLESS VOICE",
       "image": "../assets/images/altar-despertar.webp",
       "highTension": true,
-      "text": "The Guardian's blade stops **a hand's width from your face**. Time freezes. Letter by letter, a soundless voice writes straight into your memory: **THOSE AT THE EDGE OF THE END MAY KEEP WHAT IS LEFT OF IT**.",
+      "text": "The Guardian's blade stops **a hand's width from your face**. Time freezes.\n\nLetter by letter, a soundless voice writes straight into your memory: **THOSE AT THE EDGE OF THE END MAY KEEP WHAT IS LEFT OF IT**.",
       "choices": [
         {
           "title": "Accept the voice",

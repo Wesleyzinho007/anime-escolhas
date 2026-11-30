@@ -159,11 +159,44 @@ const SOUNDS = {
     tone(ac, { ...pad, f: 220, gain: 0.045, detune: 5 }); // Lá3
     tone(ac, { ...pad, f: 261.63, start: 0.06, gain: 0.035 }); // Dó4 (terça menor)
     tone(ac, { type: 'sine', f: 55, dur: 0.7, gain: 0.22, attack: 0.05, filter: { type: 'lowpass', f: 120 } }); // sub
+  },
+  // v3.1 — áudio por tier de final.
+  // Rank C/B: resolução curta, fria e seca (fuga incompleta): quinta vazia abafada que morre rápido, 380 ms.
+  endingLow: (ac) => {
+    const cold = { type: 'triangle', dur: 0.38, attack: 0.01, filter: { type: 'lowpass', f: 1400, f1: 380 } };
+    tone(ac, { ...cold, f: 146.83, gain: 0.08 }); // Ré3
+    tone(ac, { ...cold, f: 220, gain: 0.05, start: 0.05 }); // Lá3 (quinta, sem terça: sem resolução)
+    noise(ac, { dur: 0.18, gain: 0.04, filter: { type: 'bandpass', f: 900, f1: 300, q: 2 } });
+  },
+  // Rank A: acorde denso e sombrio de tensão (menor com 9ª e trítono no grave), 760 ms.
+  endingHigh: (ac) => {
+    const pad = { type: 'sawtooth', dur: 0.76, attack: 0.06, filter: { type: 'lowpass', f: 1500, f1: 420 } };
+    tone(ac, { ...pad, f: 98, gain: 0.07 }); // Sol2
+    tone(ac, { ...pad, f: 138.59, gain: 0.04, detune: -6 }); // Dó#3 (trítono)
+    tone(ac, { ...pad, f: 196, gain: 0.05, detune: 4 }); // Sol3
+    tone(ac, { ...pad, f: 233.08, gain: 0.045, start: 0.04 }); // Sib3 (terça menor)
+    tone(ac, { ...pad, f: 440, gain: 0.02, start: 0.08 }); // Lá4 (9ª)
+    tone(ac, { type: 'sine', f: 49, dur: 0.76, gain: 0.3, attack: 0.02, filter: { type: 'lowpass', f: 110 } });
+  },
+  // Rank S: impacto sub-bass profundo + ressonância harmônica cristalina crescente (~850 ms).
+  endingS: (ac) => {
+    tone(ac, { type: 'sine', f: 62, f1: 30, dur: 0.5, gain: 0.85, attack: 0.003, filter: { type: 'lowpass', f: 150 } });
+    noise(ac, { dur: 0.09, gain: 0.16, filter: { type: 'lowpass', f: 900, f1: 120 } });
+    // Série harmônica de Lá entrando em escada: cada parcial nasce um pouco depois e mais agudo.
+    [220, 330, 440, 660, 880, 1320].forEach((f, i) => {
+      tone(ac, { type: 'sine', f, start: 0.12 + i * 0.07, dur: 0.85 - i * 0.07, gain: 0.05 - i * 0.006, attack: 0.08, detune: i % 2 ? 5 : -5 });
+    });
+    tone(ac, { type: 'triangle', f: 1760, f1: 2637, start: 0.4, dur: 0.45, gain: 0.012, attack: 0.15 });
+  },
+  // Limiar crítico: impacto grave seco (o pulso cardíaco vem logo depois, via "heartbeat").
+  impact: (ac) => {
+    tone(ac, { type: 'sine', f: 90, f1: 34, dur: 0.32, gain: 0.75, attack: 0.002, filter: { type: 'lowpass', f: 220 } });
+    noise(ac, { dur: 0.16, gain: 0.18, filter: { type: 'lowpass', f: 1600, f1: 200 } });
   }
 };
 
 // Vibração (quando o aparelho suporta): toque seco no clique, rajada no dano, longa na morte.
-const VIBRATION = { click: 12, unlock: 15, damage: [30, 40, 30], heartbeat: [30, 120, 30], death: [40, 60, 120] };
+const VIBRATION = { click: 12, unlock: 15, damage: [30, 40, 30], heartbeat: [30, 120, 30], death: [40, 60, 120], impact: [60, 40, 30], endingS: [20, 60, 20, 60, 80] };
 
 export function play(name) {
   try {

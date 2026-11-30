@@ -1,8 +1,8 @@
-// ui.js — ponto de entrada: catálogo (index) e jogo (/pt e /en). v3.0 "Holographic Tactical HUD".
+// ui.js — ponto de entrada: catálogo (index) e jogo (/pt e /en). v3.1 "Holographic Tactical HUD".
 // Segurança: dados do JSON entram SOMENTE via textContent, createTextNode, createElement e createElementNS.
 import { CONFIG } from './config.js';
 import { createState, availableChoices, applyChoice, diagnose, isCritical, costOf, sceneTimer, timeoutChoice, liveScore } from './engine.js';
-import { getUnlocked, unlockEnding, getDeaths, addDeath, resetDeaths, getLang, setLang } from './storage.js';
+import { getUnlocked, unlockEnding, getDeaths, addDeath, resetDeaths, getLang, setLang, saveBest } from './storage.js';
 import { drawCard, shareCard } from './card.js';
 import { runValidator } from './validator.js';
 import { feedback, play, isSoundOn, setSound, unlockAudio } from './fx.js';
@@ -155,6 +155,62 @@ function renderFormattedText(node, str) {
   return node;
 }
 
+// v3.1: texto da cena em blocos curtos. Linha em branco no JSON vira um <p> por bloco (DOM seguro, sem HTML).
+function renderParagraphs(cls, str) {
+  const box = el('div', cls);
+  for (const part of String(str ?? '').split(/\n\s*\n/)) {
+    if (part.trim()) box.append(renderFormattedText(el('p'), part.trim()));
+  }
+  return box;
+}
+
+// v3.1: preload silencioso de todas as artes da história (capa, cenas e finais).
+// As referências ficam guardadas para o navegador manter as imagens decodificadas na memória.
+const imageCache = new Map();
+function preloadImages(story) {
+  const urls = [story.cover, ...Object.values(story.scenes || {}).map((sc) => sc.image), ...Object.values(story.endings || {}).map((e) => e.image)];
+  for (const url of new Set(urls.filter((u) => typeof u === 'string' && u))) {
+    if (imageCache.has(url)) continue;
+    const img = new Image();
+    img.decoding = 'async';
+    img.src = url;
+    img.decode?.().catch(() => {});
+    imageCache.set(url, img);
+  }
+}
+
+// v3.1: fundo contínuo da área de jogo (arte ativa desfocada + brasas em CSS).
+// Duas camadas de imagem: a nova entra POR CIMA da antiga, que só sai depois — nunca há quadro preto.
+function gameBackdrop() {
+  const layers = [el('img', 'gbg-layer'), el('img', 'gbg-layer')];
+  layers.forEach((img) => { img.alt = ''; img.decoding = 'async'; });
+  const embers = el('div', 'embers', null, ...Array.from({ length: 9 }, () => el('span')));
+  const box = el('div', 'game-bg', null, ...layers, embers);
+  box.setAttribute('aria-hidden', 'true');
+  let current = '';
+  let front = 0;
+  const set = (src) => {
+    if (!src || src === current) return;
+    current = src;
+    const next = layers[1 - front];
+    const prev = layers[front];
+    const reveal = () => {
+      if (current !== src) return;
+      prev.classList.remove('on');
+      prev.classList.add('prev');
+      next.classList.remove('prev');
+      next.classList.add('on');
+      front = 1 - front;
+      setTimeout(() => prev.classList.remove('prev'), 650);
+    };
+    next.onload = reveal;
+    next.onerror = () => { if (current === src) current = ''; };
+    next.src = src;
+    if (next.complete && next.naturalWidth) reveal();
+  };
+  return { box, set };
+}
+
 // Contador "odômetro": anima o número de "from" até "to" (easing de saída).
 function countUp(node, from, to, ms, fmt) {
   if (from === to || reducedMotion()) { node.textContent = fmt(to); return; }
@@ -221,6 +277,9 @@ async function initGame(root) {
   let prefix = T.system; // [SISTEMA], [DOMÍNIO], [MISSÃO] ou [DOSSIÊ], conforme o tema
   let timer = null; // timer de tensão da cena atual
   let busy = false; // trava cliques duplos durante a transição de cena
+  let critShown = false; // o alerta de limiar crítico aparece 1 vez por partida
+  const backdrop = gameBackdrop();
+  root.prepend(backdrop.box);
   const fmtNum = (n) => Number(n || 0).toLocaleString(pageLang() === 'pt' ? 'pt-BR' : 'en-US');
 
   const setProgress = (ratio) => {
@@ -273,6 +332,8 @@ async function initGame(root) {
     syncTopbar();
     requestAnimationFrame(syncTopbar);
     state = createState(story);
+    critShown = false;
+    root.classList.remove('end-s');
     intro.hidden = true;
     renderScene();
   };
@@ -337,7 +398,10 @@ async function initGame(root) {
     const hp = meter('hp', sv.hp.label, v.hp, v.maxHp, prev?.hp);
     const res = sv.resource ? meter('res', sv.resource.label, v.res, v.maxRes, prev?.res) : null;
     const ptsValue = el('strong', 'odo', fmtNum(from));
-    const pts = el('div', 'pts', null, el('span', 'm-label', T.pts), ptsValue);
+    // Pílula viva do multiplicador de risco, colada ao PTS (pisca quando sobe).
+    const mult = el('span', `mult${delta?.mult > 0 ? ' bump' : ''}`, `×${Number(state.mult || 1).toFixed(1)}`);
+    mult.setAttribute('aria-label', `${T.mult} ×${Number(state.mult || 1).toFixed(2)}`);
+    const pts = el('div', 'pts', null, el('span', 'm-label', T.pts), mult, ptsValue);
     const timerBox = timerSec ? el('div', 'timer', null, el('span', 'timer-track', null, el('span', 'timer-fill')), el('span', 'timer-sec', `${timerSec}s`)) : null;
     if (timerBox) timerBox.setAttribute('aria-label', T.timer);
     // Pista de deltas em 3 colunas alinhadas ao HUD: HP/Bloq · Mana · PTS.
@@ -362,6 +426,7 @@ async function initGame(root) {
         if (vc.res && cols[1]) deltaPill(cols[1], `${signed(vc.res)} ${sv.resource.label.toUpperCase()}`, vc.res > 0 ? 'mana' : 'neg', 0);
       }
       if (to > from) deltaPill(cols[2], `+${fmtNum(to - from)} ${T.pts}`, 'gold', 0);
+      if (delta?.mult > 0) deltaPill(cols[2], `+${delta.mult.toFixed(1)}×`, 'gold', 1);
     };
     return { box, animate, timerBox };
   }
@@ -465,8 +530,17 @@ async function initGame(root) {
     const win = el('section', 'sys-window', null, telemetry,
       el('p', 'sys-head', null, el('span', 'sys-label', prefix), el('span', 'scene-tag', scene.tag)),
       beat(delta),
-      renderFormattedText(el('p', 'scene-text'), scene.text));
+      renderParagraphs('scene-text', scene.text));
     return el('div', 'holo-tilt', null, el('div', 'holo', null, el('span', 'holo-flash'), win));
+  }
+
+  // Alerta de clímax (1ª entrada no limiar crítico): banner holográfico de 650 ms, sem bloquear cliques.
+  function critAlert() {
+    const banner = el('div', 'crit-banner', null, el('span', null, T.critBanner));
+    banner.setAttribute('role', 'status');
+    root.append(banner);
+    feedback('impact');
+    setTimeout(() => banner.remove(), reducedMotion() ? 1200 : 700);
   }
 
   function renderScene(delta = null, before = null) {
@@ -483,13 +557,44 @@ async function initGame(root) {
     const tilt = holoWindow(scene, delta, crit);
     const stage = el('div', 'holo-stage', null, visual(scene.image, states), el('div', 'stage-fx'), delta && toasts(delta), tilt);
     bindTilt(stage, tilt);
-    const art = el('article', `scene enter${scene.highTension ? ' tension' : ''}`, null,
-      hudParts && hudParts.box, stage, el('div', 'choices', null, ...options.map(choiceButton)));
+    // 1ª entrada no estado crítico: alerta antes de o botão dourado acender.
+    const critEntry = crit && !critShown && Boolean(before) && !isCritical(story, before);
+    if (critEntry) critShown = true;
+    const dense = options.length >= 4; // 4+ opções: módulo compacto para caber em 360x740
+    const art = el('article', `scene enter${scene.highTension ? ' tension' : ''}${dense ? ' dense' : ''}${critEntry ? ' crit-entry' : ''}`, null,
+      hudParts && hudParts.box, stage, el('div', `choices${dense ? ' choices-dense' : ''}`, null, ...options.map(choiceButton)));
+    backdrop.set(scene.image);
     show(art);
+    if (critEntry) critAlert();
     hudParts?.animate();
     play('boot');
     cues(before, delta);
     if (timerSec && hudParts?.timerBox) startTimer(timerSec, hudParts.timerBox, onTimeout);
+  }
+
+  // Copia texto: Clipboard API e, sem ela, o caminho antigo com <textarea> temporário.
+  async function copyText(text) {
+    try {
+      if (navigator.clipboard?.writeText) { await navigator.clipboard.writeText(text); return true; }
+    } catch { /* cai no plano B */ }
+    const area = el('textarea', 'copy-buffer');
+    area.value = text;
+    area.setAttribute('readonly', '');
+    document.body.append(area);
+    area.select();
+    let ok = false;
+    try { ok = document.execCommand('copy'); } catch { ok = false; }
+    area.remove();
+    return ok;
+  }
+
+  // Linha de transparência abaixo do selo (por que este Rank?).
+  function rankLine(d) {
+    if (!story.vitals) return null;
+    if (d.rank === 'S') return T.rankLineS;
+    if (d.rank === 'A' && d.ending.rarity === 'Secreto' && d.priorDeaths > 0) return T.rankLineA;
+    if (d.rank === 'F') return T.rankLineF;
+    return null;
   }
 
   function renderEnding(endingId, delta = null, before = null) {
@@ -499,54 +604,95 @@ async function initGame(root) {
     const d = diagnose(story, state, endingId, getDeaths(story.id));
     const isDeath = d.ending.type === 'death';
     if (isDeath) addDeath(story.id); else resetDeaths(story.id);
-    feedback(isDeath ? 'death' : 'ending');
+    // Áudio por tier: morte · C/B fria e seca · A densa e sombria · S impacto + ressonância cristalina.
+    feedback(isDeath ? 'death' : { S: 'endingS', A: 'endingHigh' }[d.rank] || 'endingLow');
+    root.classList.toggle('end-s', d.rank === 'S');
     setProgress(1);
     const unlocked = unlockEnding(story.id, endingId);
+    // Recorde pessoal: só vitórias contam (primeira vitória ou score acima do melhor anterior).
+    const isRecord = !isDeath && d.score != null && saveBest(story.id, d.score);
     const rarityKey = String(d.ending.rarity).toLowerCase();
-    const seal = el('div', `rank-seal rank-${d.rank.toLowerCase()}`, null, el('span', null, T.rank.toUpperCase()), el('strong', null, d.rank));
+    const rk = d.rank.toLowerCase();
+    const seal = el('div', `rank-seal rank-${rk}`, null, el('span', null, T.rank.toUpperCase()), el('strong', null, d.rank));
     seal.setAttribute('aria-label', `${T.rank} ${d.rank}`);
-    const head = el('div', 'ending-head', null, el('div', `seal-wrap rank-${d.rank.toLowerCase()}`, null, seal), el('div', null, null,
+    const head = el('div', 'ending-head', null, el('div', `seal-wrap rank-${rk}`, null, seal), el('div', null, null,
       el('span', `rarity rarity-${rarityKey}`, T.rarity[d.ending.rarity] || d.ending.rarity),
       el('h2', null, d.ending.title), el('p', 'archetype', d.ending.archetype)));
-    // Score final + sinal vital (morte = "SINAL PERDIDO · 0 HP", mesmo em morte instantânea).
-    const scoreFrom = (before && liveScore(before)) || 0;
-    const scoreValue = d.score != null ? el('strong', 'odo', fmtNum(scoreFrom)) : null;
+    const line = rankLine(d);
+    // Score final: o odômetro SEMPRE gira de 0 até o valor final (nunca conta para trás).
+    const scoreValue = d.score != null ? el('strong', 'odo', fmtNum(0)) : null;
     const hpLabel = story.vitals?.hp?.label;
+    let hpText = '';
+    if (d.vitals) hpText = d.signalLost ? `${T.signalLost} · 0 ${hpLabel}` : `${hpLabel} ${d.vitals.hp}/${d.vitals.maxHp}`;
     const stats = scoreValue ? el('div', 'stat-row', null,
-      el('p', 'stat', null, el('span', 'stat-label', T.finalScore), scoreValue),
+      el('p', `stat score${isRecord ? ' record' : ''}`, null, el('span', 'stat-label', T.finalScore), scoreValue,
+        isRecord ? el('span', 'record-tag', T.newRecord) : null,
+        d.penalty ? el('span', 'stat-note', T.deathPenalty) : null),
       el('p', `stat vital${d.signalLost ? ' lost' : ''}`, null, el('span', 'stat-label', T.vital),
-        el('strong', 'stat-value', d.signalLost ? `${T.signalLost} · 0 ${hpLabel}` : `${hpLabel} ${d.vitals.hp}/${d.vitals.maxHp}`))) : null;
+        el('strong', 'stat-value', hpText))) : null;
     const status = el('p', 'share-status');
     status.setAttribute('aria-live', 'polite');
     const shareBtn = button('btn ghost', T.share, async () => {
       shareBtn.disabled = true;
       status.textContent = T.sharing;
       try {
-        const outcome = await shareCard(await drawCard(story, d, T, { prefix }), `${story.id}-${endingId}.png`, d.ending.title);
+        const canvas = await drawCard(story, d, T, { prefix, isRecord });
+        const outcome = await shareCard(canvas, `${story.id}-${endingId}.png`, d.ending.title);
         status.textContent = { shared: T.shared, downloaded: T.downloaded, error: T.shareError }[outcome] || '';
       } catch {
         status.textContent = T.shareError;
       }
       shareBtn.disabled = false;
     });
-    // Pista de replay (só sem Rank S): aponta o final secreto enquanto ele não foi descoberto.
-    const secretId = Object.keys(story.endings).find((id) => story.endings[id].rarity === 'Secreto');
+    // Desafio pronto para colar em comentários: história, Rank, Score, HP e a URL limpa.
+    const copyBtn = button('btn ghost compact', T.copy, async () => {
+      const parts = [`RANK ${d.rank}`];
+      if (d.score != null) parts.push(`${fmtNum(d.score)} PTS`);
+      if (hpText) parts.push(hpText);
+      const url = `${location.origin}${location.pathname}`;
+      const ok = await copyText(`${story.title} — ${parts.join(' · ')}. ${T.challengeAsk} ${url}`);
+      copyBtn.textContent = ok ? T.copied : T.copy;
+      copyBtn.classList.toggle('done', ok);
+      if (!ok) status.textContent = T.copyError;
+      setTimeout(() => { copyBtn.textContent = T.copy; copyBtn.classList.remove('done'); }, 2000);
+    });
+    // Dica de replay: com todos os finais descobertos, vira um selo discreto de conclusão.
+    const endingIds = Object.keys(story.endings);
+    const found = unlocked.filter((id) => endingIds.includes(id)).length;
+    const secretId = endingIds.find((id) => story.endings[id].rarity === 'Secreto');
     const secretPending = story.replayHint && secretId && !unlocked.includes(secretId);
-    const hint = d.rank !== 'S' ? (secretPending ? story.replayHint : T.replayHint) : null;
-    const stage = el('div', 'stage slim', null, visual(d.ending.image, `slim ${isDeath ? 'bd-death' : `bd-ending rar-${rarityKey}`}`), el('div', 'stage-fx'), beat(delta));
-    // Acima da dobra: banner → Rank + título → Score/sinal vital → desfecho curto → pista → botões.
+    let hintNode = null;
+    if (found >= endingIds.length) hintNode = el('p', 'all-clear', T.allEndings.replace('{n}', String(endingIds.length)));
+    else if (d.rank !== 'S') hintNode = el('p', 'replay-hint', secretPending ? story.replayHint : T.replayHint);
+    const bd = isDeath ? 'bd-death' : `bd-ending rar-${rarityKey}`;
+    const stage = el('div', 'stage slim', null, visual(d.ending.image, `slim ${bd}`), el('div', 'stage-fx'), beat(delta));
+    // Acima da dobra: banner → Rank + título → linha do Rank → Score/sinal vital → desfecho → pista → botões.
     const art = el('article', `ending enter ${isDeath ? 'is-death' : 'is-final'}`, null,
       stage,
-      el('p', 'scene-tag', isDeath ? T.deathTag : T.finalTag), head, stats,
+      el('p', 'scene-tag', isDeath ? T.deathTag : T.finalTag), head,
+      line ? el('p', `rank-line rank-${rk}`, line) : null,
+      stats,
       renderFormattedText(el('p', 'ending-text'), d.ending.summary),
-      hint ? el('p', 'replay-hint', hint) : null,
-      el('div', 'actions', null, button('btn primary', T.retry, start), shareBtn), status,
+      hintNode,
+      el('div', 'actions', null, button('btn primary', T.retry, start), shareBtn, copyBtn), status,
       miniBars(d)); // abaixo da dobra: atributos, perfil e memórias
     if (!isDeath) {
-      const keyLine = d.insights[d.insights.length - 1] || d.profile;
-      if (keyLine) art.append(el('p', 'key-line', keyLine));
-      art.append(el('h3', null, T.profile), el('p', 'profile', d.profile));
-      if (d.insights.length) art.append(el('h3', null, T.insights), el('ul', 'insights', null, ...d.insights.map((t) => el('li', null, t))));
+      // Sem repetição: cada frase aparece uma única vez (linha-chave, perfil e lista de decisões).
+      const norm = (t) => String(t || '').trim().toLowerCase();
+      const shown = new Set([norm(d.ending.summary)]);
+      const keyLine = d.insights[d.insights.length - 1];
+      if (keyLine) { art.append(el('p', 'key-line', keyLine)); shown.add(norm(keyLine)); }
+      if (d.profile && !shown.has(norm(d.profile))) {
+        art.append(el('h3', null, T.profile), el('p', 'profile', d.profile));
+        shown.add(norm(d.profile));
+      }
+      const rest = d.insights.filter((t) => {
+        const k = norm(t);
+        if (!k || shown.has(k)) return false;
+        shown.add(k);
+        return true;
+      });
+      if (rest.length) art.append(el('h3', null, T.insights), el('ul', 'insights', null, ...rest.map((t) => el('li', null, t))));
     }
     const collection = el('div', 'collection');
     renderCollection(collection, story, unlocked);
@@ -557,8 +703,9 @@ async function initGame(root) {
       ad.setAttribute('aria-hidden', 'true');
       art.append(ad);
     }
+    backdrop.set(d.ending.image);
     show(art); // show() zera a rolagem antes e depois: a tela final abre no topo exato (banner + Rank)
-    if (scoreValue) countUp(scoreValue, scoreFrom, d.score, 700, fmtNum);
+    if (scoreValue) countUp(scoreValue, 0, d.score, 900, fmtNum);
     if (isDeath) flash('fx-death', 900);
   }
 
@@ -568,6 +715,7 @@ async function initGame(root) {
     const theme = themeOf(story);
     document.body.dataset.theme = theme;
     prefix = T.themePrefix?.[theme] || T.system;
+    preloadImages(story); // nenhuma troca de cena espera a imagem decodificar
     document.getElementById('cover')?.replaceWith(visual(story.cover, 'cover act-1'));
     renderCollection(document.getElementById('collection'), story, getUnlocked(story.id));
     paintSound();
@@ -591,6 +739,21 @@ async function initGame(root) {
 if (CONFIG.ADS_ENABLED) {
   document.body.classList.add('ads-on');
   document.querySelectorAll('.ad-slot').forEach((slot) => { slot.hidden = false; });
+}
+
+// Modo gravação (?rec=1): cada toque/clique acende um anel neon no ponto exato (para vídeos).
+// Fora de ?rec=1 nada disso existe.
+if (new URLSearchParams(location.search).get('rec') === '1') {
+  document.body.classList.add('rec-mode');
+  document.addEventListener('pointerdown', (e) => {
+    const ring = el('span', 'tap-ring');
+    ring.setAttribute('aria-hidden', 'true');
+    ring.style.left = `${e.clientX}px`;
+    ring.style.top = `${e.clientY}px`;
+    ring.addEventListener('animationend', () => ring.remove());
+    setTimeout(() => ring.remove(), 600);
+    document.body.append(ring);
+  }, { passive: true, capture: true });
 }
 
 const catalogRoot = document.getElementById('catalog');

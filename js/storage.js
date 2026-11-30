@@ -50,3 +50,17 @@ export function getLang() {
 export function setLang(lang) {
   try { localStorage.setItem(CONFIG.langKey, lang); } catch { /* ignora */ }
 }
+
+// v3.1: melhor score por história (localStorage). Só vitórias contam para recorde.
+const bestKey = (storyId) => `ase:best:${storyId}`;
+export function getBest(storyId) {
+  try { return Number(localStorage.getItem(bestKey(storyId))) || 0; } catch { return 0; }
+}
+// Grava o score se ele superar o recorde (ou se for o primeiro). Devolve true quando é recorde novo.
+export function saveBest(storyId, score) {
+  const value = Math.max(0, Math.round(Number(score) || 0));
+  const prev = getBest(storyId);
+  if (value <= 0 || value <= prev) return false;
+  try { localStorage.setItem(bestKey(storyId), String(value)); } catch { /* storage bloqueado */ }
+  return true;
+}
