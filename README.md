@@ -105,7 +105,7 @@ As paletas ficam em `css/main.css` (seção 1). O card lê as mesmas variáveis 
 **Escolha de risco:** `"risk": "high"` pinta a barra lateral do botão com a cor de alerta. Rotas liberadas por `requires` ficam douradas. Escolhas `showWhenLocked` aparecem em cinza tracejado, com cadeado e o motivo.
 
 **Timer v3:** conta só as palavras do corpo da cena (o texto dos botões não entra).
-- Cena normal: `clamp(ceil(palavras / 2.6) + 5, 13, 19)`.
+- Cena normal: `clamp(ceil(palavras / 3.6) + 5, 13, 19)`. Com 39–46 palavras por cena, os Atos I–III do Altar ficam entre 16 e 18 s.
 - Cena `highTension`: `clamp(ceil(palavras / 3.0) + 3, 10, 13)`.
 - Nos últimos 5 s o contador mostra décimos (`04.7s`) e o radar acelera nos últimos 2 s.
 

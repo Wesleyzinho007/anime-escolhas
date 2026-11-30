@@ -71,10 +71,11 @@ export function wordCount(str) {
 
 // Timer de tensão v3 (só histórias com vitals). Devolve segundos ou null.
 // Conta SÓ as palavras do corpo da cena (o texto dos botões não entra mais, evitando travar no teto).
-//   cena normal:        clamp(ceil(palavras / 2.6) + 5, 13, 19)
+//   cena normal:        clamp(ceil(palavras / 3.6) + 5, 13, 19)
+//     (com 2.6, as cenas de 39–46 palavras batiam no teto de 19 s; 3.6 deixa os Atos I–III em 16–18 s)
 //   cena "highTension": clamp(ceil(palavras / 3.0) + 3, 10, 13)
 export const TIMER = Object.freeze({
-  normal: { div: 2.6, add: 5, min: 13, max: 19 },
+  normal: { div: 3.6, add: 5, min: 13, max: 19 },
   tension: { div: 3.0, add: 3, min: 10, max: 13 }
 });
 export function sceneTimer(story, state) {
