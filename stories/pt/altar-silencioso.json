@@ -14,7 +14,7 @@
     "impulso": { "label": "Impulso", "initial": 0 }
   },
   "vitals": {
-    "hp": { "label": "HP", "initial": 100, "max": 100, "critical": 30 },
+    "hp": { "label": "HP", "initial": 100, "max": 100, "critical": 35 },
     "resource": { "label": "Mana", "initial": 40, "max": 100 },
     "mitigation": { "attr": "estrategia", "factor": 6 },
     "deathEnding": "morte_ultimo_folego",

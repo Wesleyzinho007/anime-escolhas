@@ -416,17 +416,19 @@ async function initGame(root) {
       requestAnimationFrame(() => requestAnimationFrame(() => { hp.grow(); res?.grow(); }));
       countUp(ptsValue, from, to, 450, fmtNum);
       if (to > from) pts.classList.add('up');
+      // v3.1.1: no máximo 3 pílulas, uma por coluna, numa única linha (nunca empilham nem cortam):
+      //   coluna 1 = HP máx > HP > bloqueio · coluna 2 = Mana · coluna 3 = multiplicador > PTS.
+      // Atributos e memórias NÃO aparecem durante o combate (continuam no motor e na tela final).
       const vc = delta?.vitals;
-      let i = 0;
       if (vc) {
         const hpTag = sv.hp.label.toUpperCase();
-        if (vc.blocked) deltaPill(cols[0], `${T.blockedShort} ${vc.blocked}`, 'info', i++);
-        if (vc.hp) deltaPill(cols[0], `${signed(vc.hp)} ${hpTag}`, vc.hp > 0 ? 'pos' : 'neg', i++);
-        if (vc.maxHp) deltaPill(cols[0], `${signed(vc.maxHp)} ${hpTag} ${T.maxHp.toUpperCase()}`, 'neg', i++);
-        if (vc.res && cols[1]) deltaPill(cols[1], `${signed(vc.res)} ${sv.resource.label.toUpperCase()}`, vc.res > 0 ? 'mana' : 'neg', 0);
+        if (vc.maxHp) deltaPill(cols[0], `${signed(vc.maxHp)} ${hpTag} ${T.maxHp.toUpperCase()}`, 'neg', 0);
+        else if (vc.hp) deltaPill(cols[0], `${signed(vc.hp)} ${hpTag}`, vc.hp > 0 ? 'pos' : 'neg', 0);
+        else if (vc.blocked) deltaPill(cols[0], `${T.blockedShort} ${vc.blocked}`, 'info', 0);
+        if (vc.res && cols[1]) deltaPill(cols[1], `${signed(vc.res)} ${sv.resource.label.toUpperCase()}`, vc.res > 0 ? 'mana' : 'neg', 1);
       }
-      if (to > from) deltaPill(cols[2], `+${fmtNum(to - from)} ${T.pts}`, 'gold', 0);
-      if (delta?.mult > 0) deltaPill(cols[2], `+${delta.mult.toFixed(1)}×`, 'gold', 1);
+      if (delta?.mult > 0) deltaPill(cols[2], `+${delta.mult.toFixed(1)}×`, 'gold', 2);
+      else if (to > from) deltaPill(cols[2], `+${fmtNum(to - from)} ${T.pts}`, 'gold', 2);
     };
     return { box, animate, timerBox };
   }
@@ -445,18 +447,6 @@ async function initGame(root) {
     const box = el('div', `beat${delta.timeout ? ' timeout' : ''}`, null, el('span', 'sys-label', prefix));
     if (delta.timeout) box.append(el('span', 'beat-alert', `[${T.timeout}]`));
     if (delta.feedback) box.append(renderFormattedText(el('span', 'beat-text', '> '), delta.feedback));
-    return box;
-  }
-
-  // Pílulas de atributo e memória sobre a arte ("+1 Estratégia", "◆ Memória gravada").
-  function toasts(delta) {
-    const items = delta.attrs.map(([key, v]) => el('span', `toast ${v > 0 ? 'pos' : 'neg'}`, `${signed(v)} ${story.attributes[key].label}`));
-    if (delta.flags.length) items.push(el('span', 'toast mem', T.memory));
-    if (!items.length) return null;
-    items.forEach((item, i) => { item.style.animationDelay = `${i * 90}ms`; });
-    const box = el('div', 'toasts', null, ...items);
-    box.setAttribute('aria-live', 'polite');
-    setTimeout(() => box.remove(), 2800);
     return box;
   }
 
@@ -555,7 +545,7 @@ async function initGame(root) {
     const hudParts = state.vitals ? buildHud(before, delta, timerSec) : null;
     const states = `${actClass(story, state.scene, scene.tag)}${hiddenRoute ? ' bd-hidden' : ''}`;
     const tilt = holoWindow(scene, delta, crit);
-    const stage = el('div', 'holo-stage', null, visual(scene.image, states), el('div', 'stage-fx'), delta && toasts(delta), tilt);
+    const stage = el('div', 'holo-stage', null, visual(scene.image, states), el('div', 'stage-fx'), tilt); // v3.1.1: sem pílulas de atributo/memória sobre a arte
     bindTilt(stage, tilt);
     // 1ª entrada no estado crítico: alerta antes de o botão dourado acender.
     const critEntry = crit && !critShown && Boolean(before) && !isCritical(story, before);

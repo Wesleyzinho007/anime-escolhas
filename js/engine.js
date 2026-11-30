@@ -23,8 +23,10 @@ export function createState(story) {
 }
 
 // Limiar crítico: HP vivo e igual ou abaixo de vitals.hp.critical.
+// v3.1.1: padrão 35 (era 30): quem chegava ao Ato V com 31–35 HP ficava fora da rota secreta por poucos pontos.
+export const DEFAULT_CRITICAL = 35;
 export function isCritical(story, state) {
-  const limit = story.vitals?.hp?.critical;
+  const limit = story.vitals?.hp?.critical ?? DEFAULT_CRITICAL;
   return Boolean(state.vitals && limit != null && state.vitals.hp > 0 && state.vitals.hp <= num(limit));
 }
 

@@ -108,10 +108,10 @@ const SOUNDS = {
     noise(ac, { dur: 0.09, gain: 0.07, filter: { type: 'bandpass', f: 380, f1: 3400, q: 7 } });
     tone(ac, { type: 'triangle', f: 196, f1: 392, dur: 0.09, gain: 0.025, filter: { type: 'lowpass', f: 1400 } });
   },
-  // Escolha: clique mecânico seco (pulso agudo curto + corpo grave abafado), 45 ms.
+  // Escolha (v3.1.1): gatilho tático ultra-seco de 30 ms — estalo filtrado + corpo grave SEM queda de pitch.
   click: (ac) => {
-    noise(ac, { dur: 0.014, gain: 0.16, filter: { type: 'highpass', f: 2600, q: 0.8 } });
-    tone(ac, { type: 'sine', f: 150, f1: 82, dur: 0.045, gain: 0.22, filter: { type: 'lowpass', f: 420 } });
+    noise(ac, { dur: 0.012, gain: 0.15, attack: 0.001, filter: { type: 'bandpass', f: 1900, q: 1.1 } });
+    tone(ac, { type: 'sine', f: 92, dur: 0.03, gain: 0.16, attack: 0.001, filter: { type: 'lowpass', f: 260 } });
   },
   // Rota secreta/desbloqueada: duas notas em quinta justa (Lá + Mi) com cauda cristalina, 280 ms.
   unlock: (ac) => {
@@ -141,9 +141,9 @@ const SOUNDS = {
     tone(ac, { type: 'sine', f: 1480, dur: 0.032, gain: 0.08, attack: 0.001, filter: { type: 'bandpass', f: 1480, q: 9 } });
     noise(ac, { dur: 0.01, gain: 0.06, filter: { type: 'highpass', f: 5200 } });
   },
-  // PTS subindo: chilreio de dados discreto (sem "moedinha" de jogo casual).
+  // PTS subindo (v3.1.1): só um micro-tick mecânico seco de 18 ms, quase subliminar (nada de "moedinha").
   score: (ac) => {
-    tone(ac, { type: 'sine', f: 980, f1: 1240, dur: 0.06, gain: 0.025, filter: { type: 'bandpass', f: 1100, q: 4 } });
+    noise(ac, { dur: 0.018, gain: 0.025, attack: 0.001, filter: { type: 'highpass', f: 3600, q: 0.7 } });
   },
   // Rank F: queda grave dramática (95 → 28 Hz) + estática filtrada morrendo, 520 ms.
   death: (ac) => {
@@ -161,22 +161,22 @@ const SOUNDS = {
     tone(ac, { type: 'sine', f: 55, dur: 0.7, gain: 0.22, attack: 0.05, filter: { type: 'lowpass', f: 120 } }); // sub
   },
   // v3.1 — áudio por tier de final.
-  // Rank C/B: resolução curta, fria e seca (fuga incompleta): quinta vazia abafada que morre rápido, 380 ms.
+  // Rank C/B (v3.1.1): fuga incompleta — quinta grave seca e sustentada, abafada por low-pass que se fecha.
+  // Todas as notas nascem juntas (zero arpejo), 900 ms.
   endingLow: (ac) => {
-    const cold = { type: 'triangle', dur: 0.38, attack: 0.01, filter: { type: 'lowpass', f: 1400, f1: 380 } };
-    tone(ac, { ...cold, f: 146.83, gain: 0.08 }); // Ré3
-    tone(ac, { ...cold, f: 220, gain: 0.05, start: 0.05 }); // Lá3 (quinta, sem terça: sem resolução)
-    noise(ac, { dur: 0.18, gain: 0.04, filter: { type: 'bandpass', f: 900, f1: 300, q: 2 } });
+    const cold = { type: 'triangle', dur: 0.9, attack: 0.02, filter: { type: 'lowpass', f: 420, f1: 150, q: 0.5 } };
+    tone(ac, { ...cold, f: 73.42, gain: 0.14 }); // Ré2
+    tone(ac, { ...cold, f: 110, gain: 0.08, detune: -4 }); // Lá2 (quinta vazia, sem terça)
+    noise(ac, { dur: 0.22, gain: 0.05, filter: { type: 'lowpass', f: 500, f1: 120 } }); // baque abafado
   },
-  // Rank A: acorde denso e sombrio de tensão (menor com 9ª e trítono no grave), 760 ms.
+  // Rank A (v3.1.1): tensão de thriller — cluster grave menor + trítono sustentado, low-pass sombrio, 1,1 s.
   endingHigh: (ac) => {
-    const pad = { type: 'sawtooth', dur: 0.76, attack: 0.06, filter: { type: 'lowpass', f: 1500, f1: 420 } };
+    const pad = { type: 'sawtooth', dur: 1.1, attack: 0.04, filter: { type: 'lowpass', f: 560, f1: 170, q: 0.6 } };
     tone(ac, { ...pad, f: 98, gain: 0.07 }); // Sol2
-    tone(ac, { ...pad, f: 138.59, gain: 0.04, detune: -6 }); // Dó#3 (trítono)
-    tone(ac, { ...pad, f: 196, gain: 0.05, detune: 4 }); // Sol3
-    tone(ac, { ...pad, f: 233.08, gain: 0.045, start: 0.04 }); // Sib3 (terça menor)
-    tone(ac, { ...pad, f: 440, gain: 0.02, start: 0.08 }); // Lá4 (9ª)
-    tone(ac, { type: 'sine', f: 49, dur: 0.76, gain: 0.3, attack: 0.02, filter: { type: 'lowpass', f: 110 } });
+    tone(ac, { ...pad, f: 116.54, gain: 0.05, detune: -5 }); // Sib2 (terça menor)
+    tone(ac, { ...pad, f: 138.59, gain: 0.04, detune: 5 }); // Ré♭3 (trítono)
+    tone(ac, { type: 'sine', f: 49, dur: 1.1, gain: 0.34, attack: 0.02, filter: { type: 'lowpass', f: 110 } }); // sub Sol1
+    noise(ac, { dur: 0.3, gain: 0.06, filter: { type: 'lowpass', f: 700, f1: 120 } });
   },
   // Rank S: impacto sub-bass profundo + ressonância harmônica cristalina crescente (~850 ms).
   endingS: (ac) => {

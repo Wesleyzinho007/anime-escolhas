@@ -117,7 +117,7 @@ As paletas ficam em `css/main.css` (seção 1). O card lê as mesmas variáveis 
 - HUD com barras segmentadas e rastro de dano.
 - Pista de deltas abaixo do HUD, para os números nunca cobrirem os valores.
 - Janela de vidro chanfrada flutuando em 3D, com micro-tilt ao toque e colchetes de mira.
-- `.state-critical` com HP ≤ 30.
+- `.state-critical` com HP ≤ 35 (era 30 até a v3.1; ajustado na v3.1.1).
 - A tela final sempre abre no topo.
 - O cabeçalho da sessão mostra só logo, `← Catálogo` e o ícone de som.
 

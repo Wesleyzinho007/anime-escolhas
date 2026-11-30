@@ -329,10 +329,10 @@ body.in-session .brand { font-size: .9rem; letter-spacing: .04em; }
   display: grid; grid-template-columns: 1fr 1fr 86px; gap: 0 12px; padding: 0 16px;
 }
 .hud.no-res .hud-delta-lane { grid-template-columns: 1fr 86px; }
-.lane-col { display: flex; flex-direction: column; align-items: flex-start; gap: 3px; min-width: 0; }
+.lane-col { display: flex; align-items: flex-start; min-width: 0; overflow: hidden; } /* v3.1.1: 1 pílula por coluna, linha única */
 .lane-col.pts-col { align-items: flex-end; }
 .dpill {
-  display: inline-block; padding: 3px 8px 2px 6px; white-space: nowrap;
+  display: inline-block; max-width: 100%; padding: 3px 8px 2px 6px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
   font: 700 .68rem/1.15 var(--font-display); letter-spacing: .08em; text-transform: uppercase;
   background: rgba(4, 8, 16, .9);
   border: 1px solid color-mix(in srgb, currentColor 45%, transparent); border-left: 3px solid currentColor;
@@ -356,6 +356,8 @@ body.in-session .brand { font-size: .9rem; letter-spacing: .04em; }
    8. Palco holográfico: arte viva + Janela do Sistema flutuando em 3D
    ====================================================================== */
 .holo-stage { --art-h: clamp(118px, 22vh, 240px); --overlap: 56px; position: relative; margin-top: 8px; perspective: 900px; }
+/* v3.1.1: com HUD, a arte começa abaixo da pista de pílulas (as pílulas nunca cobrem a arte). */
+.hud + .holo-stage { margin-top: 28px; }
 @supports (height: 1svh) { .holo-stage { --art-h: clamp(118px, 22svh, 240px); } }
 .stage { --art-h: 104px; position: relative; }
 .holo-stage > .visual, .stage > .visual { margin: 0; height: var(--art-h); max-height: none; aspect-ratio: auto; border: 0; border-radius: 4px 4px 0 0; }
