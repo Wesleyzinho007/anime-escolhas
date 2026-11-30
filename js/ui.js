@@ -639,8 +639,9 @@ async function initGame(root) {
       const parts = [`RANK ${d.rank}`];
       if (d.score != null) parts.push(`${fmtNum(d.score)} PTS`);
       if (hpText) parts.push(hpText);
-      const url = `${location.origin}${location.pathname}`;
-      const ok = await copyText(`${story.title} — ${parts.join(' · ')}. ${T.challengeAsk} ${url}`);
+      // URL pública limpa (sem .html e sem parâmetros como ?rec=1), sempre no domínio oficial.
+      const url = `${CONFIG.siteUrl}${location.pathname.replace(/\.html$/, '')}`;
+      const ok = await copyText(`${story.title} · ${CONFIG.siteName} — ${parts.join(' · ')}. ${T.challengeAsk} ${url}`);
       copyBtn.textContent = ok ? T.copied : T.copy;
       copyBtn.classList.toggle('done', ok);
       if (!ok) status.textContent = T.copyError;

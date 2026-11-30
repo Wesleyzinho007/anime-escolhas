@@ -108,10 +108,10 @@ const SOUNDS = {
     noise(ac, { dur: 0.09, gain: 0.07, filter: { type: 'bandpass', f: 380, f1: 3400, q: 7 } });
     tone(ac, { type: 'triangle', f: 196, f1: 392, dur: 0.09, gain: 0.025, filter: { type: 'lowpass', f: 1400 } });
   },
-  // Escolha (v3.1.1): gatilho tático ultra-seco de 30 ms — estalo filtrado + corpo grave SEM queda de pitch.
+  // Escolha (v3.1.1): gatilho tático ultra-seco de 28 ms — estalo filtrado + corpo grave SEM queda de pitch.
   click: (ac) => {
     noise(ac, { dur: 0.012, gain: 0.15, attack: 0.001, filter: { type: 'bandpass', f: 1900, q: 1.1 } });
-    tone(ac, { type: 'sine', f: 92, dur: 0.03, gain: 0.16, attack: 0.001, filter: { type: 'lowpass', f: 260 } });
+    tone(ac, { type: 'sine', f: 92, dur: 0.028, gain: 0.16, attack: 0.001, filter: { type: 'lowpass', f: 260 } });
   },
   // Rota secreta/desbloqueada: duas notas em quinta justa (Lá + Mi) com cauda cristalina, 280 ms.
   unlock: (ac) => {
@@ -141,9 +141,9 @@ const SOUNDS = {
     tone(ac, { type: 'sine', f: 1480, dur: 0.032, gain: 0.08, attack: 0.001, filter: { type: 'bandpass', f: 1480, q: 9 } });
     noise(ac, { dur: 0.01, gain: 0.06, filter: { type: 'highpass', f: 5200 } });
   },
-  // PTS subindo (v3.1.1): só um micro-tick mecânico seco de 18 ms, quase subliminar (nada de "moedinha").
+  // PTS subindo (v3.1.1): só um micro-tick mecânico seco de 16 ms, quase subliminar (nada de "moedinha").
   score: (ac) => {
-    noise(ac, { dur: 0.018, gain: 0.025, attack: 0.001, filter: { type: 'highpass', f: 3600, q: 0.7 } });
+    noise(ac, { dur: 0.016, gain: 0.025, attack: 0.001, filter: { type: 'highpass', f: 3600, q: 0.7 } });
   },
   // Rank F: queda grave dramática (95 → 28 Hz) + estática filtrada morrendo, 520 ms.
   death: (ac) => {
