@@ -203,7 +203,7 @@
           "requires": { "critical": true },
           "showWhenLocked": true,
           "effects": { "frieza": 1, "estrategia": 1 },
-          "vitals": { "heal": 60, "gain": 60 },
+          "vitals": { "gain": 60 },
           "setFlags": ["voz_do_altar"],
           "next": "fim_voz_silencio"
         },
@@ -286,7 +286,7 @@
       "title": "The Voice of Silence",
       "archetype": "Heir of the Altar",
       "image": "../assets/images/altar-despertar.webp",
-      "summary": "At the edge of death, you accept what the altar offers. Your body rebuilds, your mana overflows, and now **there is a soundless voice only you can hear**."
+      "summary": "At the edge of death, you accept what the altar offers. Your body stays broken, but your mana overflows, and now **there is a soundless voice only you can hear**."
     }
   },
   "flagInsights": [

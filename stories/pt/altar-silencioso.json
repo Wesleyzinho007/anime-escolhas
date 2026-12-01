@@ -203,7 +203,7 @@
           "requires": { "critical": true },
           "showWhenLocked": true,
           "effects": { "frieza": 1, "estrategia": 1 },
-          "vitals": { "heal": 60, "gain": 60 },
+          "vitals": { "gain": 60 },
           "setFlags": ["voz_do_altar"],
           "next": "fim_voz_silencio"
         },
@@ -286,7 +286,7 @@
       "title": "A Voz do Silêncio",
       "archetype": "Herdeiro do Altar",
       "image": "../assets/images/altar-despertar.webp",
-      "summary": "À beira da morte, você aceita o que o altar oferece. O corpo se refaz, a mana transborda, e agora **existe uma voz sem som que só você escuta**."
+      "summary": "À beira da morte, você aceita o que o altar oferece. O corpo segue em pedaços, mas a mana transborda, e agora **existe uma voz sem som que só você escuta**."
     }
   },
   "flagInsights": [
