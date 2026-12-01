@@ -217,7 +217,9 @@ function countUp(node, from, to, ms, fmt) {
   node.classList.add('rolling');
   const t0 = performance.now();
   const step = (now) => {
-    const k = Math.min(1, (now - t0) / ms);
+    // O 1º timestamp do requestAnimationFrame pode ser ANTERIOR ao t0: sem o max(0, ...) o placar
+    // mostrava um número negativo (ex.: -103) no primeiro quadro.
+    const k = Math.min(1, Math.max(0, (now - t0) / ms));
     node.textContent = fmt(Math.round(from + (to - from) * (1 - (1 - k) ** 3)));
     if (k < 1) requestAnimationFrame(step); else node.classList.remove('rolling');
   };
